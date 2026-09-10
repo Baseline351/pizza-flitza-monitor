@@ -63,6 +63,11 @@ npm run dev
 
 Nach dem Speichern einer Datei aktualisiert sich die Vorschau von selbst. Zum Beenden im Terminal `Ctrl + C` drücken.
 
+Hinweis: Der Onlineshop erlaubt Zugriffe nur von der echten Monitor-Adresse. Damit die
+Vorschau am eigenen Rechner trotzdem echte Preise zeigt, läuft sie über einen kleinen
+Umweg (`server.proxy` in `vite.config.js`). Das gilt **nur lokal**, am Monitor ändert
+sich dadurch nichts.
+
 ---
 
 ## Wie eine `.vue`-Datei aufgebaut ist
@@ -86,9 +91,13 @@ Anführungszeichen und spitze Klammern (`"` `'` `<` `>`) nicht löschen – nur 
 | Ich will … | Datei | Was tun |
 |------------|--------|---------|
 | Überschrift Screen 1 | `src/components/Screen1.vue` | Im `<template>` z. B. „Leckere Empfehlungen des Hauses“ ändern |
-| Überschriften und Infotexte Screen 2 (Grundpizza, Zwiebeln gratis, Saucen-Hinweis, Größen Mini/Single/Jumbo) | `src/components/Screen2.vue` | Texte im `<template>` ändern |
+| Überschriften und Infotexte Screen 2 (Grundpizza, Saucen-Hinweis, Größen Mini/Single/Jumbo) | `src/components/Screen2.vue` | Texte im `<template>` ändern |
 | Überschriften Screen 3, Salat-Beschreibung, Getränke-Hinweis | `src/components/Screen3.vue` | Texte im `<template>` ändern |
-| Hinweis zu Baguette-Dressings (unten links auf Screen 3) | `src/components/Screen3.vue` | Text im Block mit `class="info-flag"` |
+| Hinweis „Zu jedem Baguette … ein Dip gratis“ (Screen 3, unter der Baguettes-Überschrift) | `src/components/Screen3.vue` | Text im Block mit `class="info-flag is-inline"` |
+| Hinweis „inkl. Dressing gratis“ neben der Salate-Überschrift | `src/components/Screen3.vue` | Block mit `class="info-text"` in der Salate-Karte |
+| Text unter „Kidsmenü“ auf Screen 1 | `src/components/Screen1.vue` | Steht fest im Template, **nicht** aus dem Shop. Ändert sich das Angebot, hier **und** im Shop anpassen. |
+| Satz „Hier zwei Zutaten nach Belieben dazuwählen“ | `src/components/Screen3.vue` | Text im Block mit `class="diy-subline"` |
+| Beschriftungen der Legende (vegan, Rind, …) | `src/components/LegendBar.vue` | Liste `legend` oben in der Datei – gilt für alle drei Bildschirme gleichzeitig |
 | Allergen-Fußzeile | `Screen1.vue`, `Screen2.vue` und `Screen3.vue` | Gleicher Satz in der Leiste unten (`.bottom-bar`) – in **allen drei** Dateien anpassen |
 | Name im Browser-Tab | `index.html` | `<title>Pizza Flitza</title>` |
 | Buttons auf der Start-Übersicht | `src/components/Overview.vue` | Button-Beschriftungen (z. B. „Zeven Screen 1“). Die Zieladresse steht in `changeScreen('standort','nummer')` – `standort` ist `zeven` oder `sittensen`, `nummer` ist `1`, `2` oder `3` |
@@ -99,6 +108,7 @@ Anführungszeichen und spitze Klammern (`"` `'` `<` `>`) nicht löschen – nur 
 |------------|--------|---------|
 | Hintergrundfarbe (dunkelrot) | `index.html` **und** `src/assets/pizza-flitza.webflow.css` | Farbwert `#681215` an **beiden** Stellen durch denselben neuen Wert ersetzen |
 | Favicon (kleines Symbol im Tab) | Datei `favicon.png` im Projektordner | Bild ersetzen, Dateiname beibehalten |
+| Aussehen von Legende, Tagesangebot-Banner, „Do It Yourself“-Block | `src/assets/pizza-flitza.custom.css` | Eigene Ergänzungen, die ein neuer Webflow-Export **nicht** überschreibt |
 
 ### Shop-Anbindung (nur wenn Kategorien oder Filter nicht mehr stimmen)
 
@@ -110,6 +120,113 @@ Datei: `src/composables/getData.js`
 | Pizza erscheint nicht auf Screen 1 | Shop-Verfügbarkeit **oder** Funktion `filterPizza()` | Screen 1 zeigt nur Pizzen, die laut Shop verfügbar sind. Zuerst im Onlineshop prüfen. |
 | Belag-Preisstufen (die Punkte bei Mini / Single / Jumbo) | Im Shop: Gruppe **„versteckte Zutaten“**, Artikel **PK1**, **PK2**, **PK3** | Die Fallback-Zahlen in `prices_self_arrange` greifen nur, wenn diese Shop-Daten fehlen. |
 | Bestimmte Artikel ausblenden (z. B. Namen mit „ Grund“) | Filter-Funktionen in derselben Datei | z. B. `filterSauce`, `filter_cheese`, `filter_meat_fish` – dort stehen die Namen, die weggelassen werden. |
+| Getränke-Gruppen (Limo, Dosen, Säfte, Wasser, Weine) | Liste `drink_groups` | Der Shop liefert die Getränke ohne Gruppen. Zugeordnet wird über die Größe, bei Wasser zusätzlich über den Namen. Die Größe hängt sich automatisch an die Überschrift, z. B. „Dosen 0,33 l“. Die letzte Gruppe „Weitere“ fängt alles auf, was in keine passt – taucht sie auf dem Monitor auf, fehlt oben eine Gruppe. |
+| Beilagen-Gruppen (Pizzabrötchen, Fingerfood) | Liste `side_dish_groups` | Zugeordnet wird über den Namen. Alles, was nicht „Pizzabrötchen“ oder „Pizzabrot“ heißt, landet in „Fingerfood“ – dort erscheint auch das Tagesangebot (Flitzastangen). |
+| Spalte „Plant Based“ auf Screen 2 | `filter_plant_based()` | Sucht im Shop die Zutaten-Gruppe **„Plant Based“** über den Namen, weil sie je Standort woanders hängt (Zeven unter Käse, Sittensen unter versteckte Zutaten). Angezeigt werden nur Artikel mit Pizzapreis – Falafel gibt es laut Shop nur auf Salat und taucht deshalb nicht auf. |
+| Kidsmenü steht extra statt in der Pizzaliste | `filterPizza()` | Erkannt am Namen („Kidsmen“). Soll es wieder mit in die Liste, die Abfrage dort entfernen. |
+
+---
+
+## Automatisches Verkleinern (nichts läuft mehr aus dem Bild)
+
+Die Monitore können nicht scrollen. Damit auch bei neuen Pizzen oder Baguettes alles
+sichtbar bleibt, misst jeder Bildschirm nach dem Laden seine eigene Höhe und
+verkleinert den kompletten Inhalt so weit, bis er passt.
+
+- Zuständig ist `src/composables/useFitToScreen.js`.
+- Das Layout bleibt dabei exakt gleich, nur die Größe ändert sich.
+- Geprüft wird **Höhe und Breite**: Spalten haben eine Mindestbreite (ihr
+  längstes Wort plus Preis). Passt die nicht, würden sie aus ihrer grünen
+  Karte ragen – dann verkleinert sich stattdessen die ganze Seite. Es muss
+  also nichts von Hand nachgestellt werden, wenn neue Artikel dazukommen.
+- **Je mehr Artikel im Shop stehen, desto kleiner wird die Schrift.** Wenn es am
+  Monitor zu klein wird, hilft nur, im Shop Artikel zu entfernen oder auszublenden.
+
+Damit möglichst wenig verkleinert werden muss, sind die Listen in die Breite
+gezogen (in `src/assets/pizza-flitza.custom.css`):
+
+| Bereich | Aufteilung |
+|---------|------------|
+| Pizzen (Screen 1) | vier Spalten statt drei, Größen als Punkte, Kidsmenü als Karte neben der Überschrift |
+| Salate / Pizzabrötchen / Fingerfood / Dips (Screen 3) | nebeneinander, Salate doppelt so breit (längste Namen) |
+| Getränke (Screen 3) | eine Spalte je Gruppe |
+| Baguettes (Screen 3) | zwei Spalten, Überschrift oben neben der weißen Dressing-Notiz |
+
+Wer hier etwas ändert: danach am Monitor prüfen, ob die Schrift größer oder
+kleiner geworden ist. Mehr Spalten heißt kürzere Zeilen und damit meist größere
+Schrift – aber nur so lange die Namen nicht anfangen umzubrechen.
+
+---
+
+## Pizzagrößen als Punkte (Screen 1)
+
+Statt „Mini: / Single: / Jumbo:“ vor jedem Preis steht dort ein Punkt, der mit der
+Pizza größer wird – dieselbe Idee wie die Größenkreise auf Screen 2. Was welcher
+Punkt bedeutet, steht in der Leiste unten auf Screen 1.
+
+Der Shop liefert die Preise **unsortiert und teils doppelt**. Damit auf dem Monitor
+immer Mini, Single, Jumbo in dieser Reihenfolge und jede Größe nur einmal steht,
+sortiert `sort_prices()` in `src/composables/getData.js` sie.
+
+**Bei doppelten Preisen gilt der erste Preis aus dem Shop.** Steht bei einer Pizza
+also ein falscher Preis, liegen im Shop zwei Preissätze – dort den alten löschen,
+nicht hier etwas ändern. Größen, die keine Pizzagröße sind (z. B. Kidsmenü),
+behalten ihren Namen aus dem Shop.
+
+---
+
+## Symbole und Legende (vegan, vegetarisch, Fisch, Fleisch)
+
+Unten auf jedem Bildschirm steht eine Legende, die Symbole stehen hinter den
+Produktnamen (Screen 1 bei den Pizzen, Screen 3 bei den Baguettes).
+
+Die Einordnung wird **aus dem Shop abgeleitet**: Zu jeder Zutat sind dort
+Zusatzstoffe hinterlegt (`Allergene` und `Freiwillig`). Daraus ergibt sich:
+
+| Symbol | Woraus es kommt |
+|--------|-----------------|
+| Rind / Schwein / Geflügel | Zusatzstoff 34 / 35 / 36 an einer Zutat |
+| Fisch & Meeresfrüchte | Zusatzstoff 23, 25 oder 27 an einer Zutat |
+| vegetarisch | kein Fleisch/Fisch, aber Milch (21) oder Ei (22) |
+| vegan | nichts davon |
+
+**Wichtig:** Ist eine Zutat im Shop unbekannt, wird bewusst **kein** vegan/vegetarisch
+angezeigt – lieber gar kein Symbol als ein falsches.
+
+Fehlen im Shop die Zusatzstoffe (z. B. bei Thunfisch), greift die Liste
+`additive_corrections` in `src/composables/getData.js`. Am besten die Zusatzstoffe
+im Shop nachtragen, dann kann der Eintrag dort wieder raus.
+
+---
+
+## Zutaten, die der Shop nicht liefert
+
+Manche Zutaten sind im Shop nur intern hinterlegt und stehen nicht in der JSON.
+Früher stand deshalb ein `?` auf dem Monitor (z. B. beim Baguette Bruschetta).
+
+Diese Namen stehen jetzt in `missing_ingredients` in `src/composables/getData.js`,
+getrennt nach `zeven` und `sittensen`, weil dieselbe Id je Standort etwas
+anderes bedeuten kann.
+
+Kommt ein neues `?` dazu: im Shop nachsehen, wie der Artikel heißt, und die Id
+mit Namen dort ergänzen.
+
+---
+
+## Tagesangebote (z. B. Flitzastangen montags)
+
+Ein Artikel bekommt automatisch einen pulsierenden Banner bei den Beilagen, wenn er
+**im Shop auf bestimmte Wochentage begrenzt** ist. Im Projekt muss dafür nichts
+geändert werden.
+
+- Im Shop beim Artikel die Verfügbarkeit auf den Wochentag setzen (1 = Montag … 7 = Sonntag).
+- Der Artikel verschwindet dann aus der normalen Beilagen-Liste und erscheint an
+  seinem Tag als Banner mit dem Hinweis „Nur montags“.
+- Im Banner steht auch die **Beschreibung aus dem Shop** (bei den Flitzastangen
+  z. B. „4 herzhaft mit Käse gefüllte Pizzastangen; mit Salami oder Schinken“).
+  Ändert sich die Auswahl, wird der Text im Shop angepasst, nicht hier.
+- Aktuell hat **nur Zeven** die Flitzastangen. Sollen sie auch in Sittensen laufen,
+  müssen sie dort im Shop angelegt werden.
 
 ---
 

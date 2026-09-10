@@ -1,6 +1,8 @@
 <script setup>
 import { onBeforeMount, ref } from "vue";
 import { getData } from "../composables/getData";
+import { useFitToScreen } from "../composables/useFitToScreen";
+import LegendBar from "./LegendBar.vue";
 
 const pizzen = ref([]);
 const saucen = ref([]);
@@ -8,6 +10,8 @@ const prices = ref([]);
 const meatFish = ref([]);
 const veggies = ref([]);
 const cheese = ref([]);
+const plantBased = ref([]);
+const container = ref(null);
 
 const fetchData = async () => {
   const fullData = await getData();
@@ -17,11 +21,14 @@ const fetchData = async () => {
   meatFish.value = fullData.meatFish.value;
   veggies.value = fullData.veggies.value;
   cheese.value = fullData.cheese.value;
+  plantBased.value = fullData.plantBased.value;
 };
 
 onBeforeMount(() => {
   fetchData();
 });
+
+useFitToScreen(container);
 
 const getPrice = (price) => {
   const p = (price / 100).toFixed(2).replace(".", ",");
@@ -34,7 +41,6 @@ const getPriceCategory = (itemPrices) => {
   if (thisSinglePrice.value === prices.value.single[1].math) return 2;
   if (thisSinglePrice.value === prices.value.single[2].math) return 3;
 };
-
 </script>
 
 <template>
@@ -44,7 +50,7 @@ const getPriceCategory = (itemPrices) => {
         id="w-node-_88128173-ba83-e80d-74ec-34a09b97115b-2af3a012"
         class="content-wrapper"
       >
-        <div class="container is-grid-screen-2">
+        <div class="container is-grid-screen-2" ref="container">
           <div class="container-inner">
             <div class="heading-wrapper">
               <h1 class="heading-style-h1">Frische Pizza und Beläge</h1>
@@ -233,9 +239,6 @@ const getPriceCategory = (itemPrices) => {
             >
               <div class="heading-wrapper-card">
                 <h3 class="heading-style-h3">Obst &amp; Gemüse</h3>
-                <div class="info-text">
-                  Zwiebeln und Knoblauch auf wunsch 1x gratis.
-                </div>
               </div>
               <div class="card-inner-list">
                 <div
@@ -296,8 +299,8 @@ const getPriceCategory = (itemPrices) => {
               >
                 <div class="heading-wrapper-card">
                   <h3 class="heading-style-h3">Pizzasaucen</h3>
-                  <div class="info-text">
-                    Hollandaise &amp; Currysoße auch als Grund Möglich
+                  <div class="info-text is-highlight">
+                    Hollandaise &amp; Currysoße auch als Grund möglich
                   </div>
                 </div>
                 <div class="card-inner-list">
@@ -322,30 +325,57 @@ const getPriceCategory = (itemPrices) => {
                 </div>
               </div>
             </div>
-            <div
-              id="w-node-_9f150f93-1cec-7c44-d201-5c7b1843ac67-2af3a012"
-              class="card-inner"
-            >
-              <div class="heading-wrapper-card">
-                <h3 class="heading-style-h3">Fisch &amp; Fleisch</h3>
+            <div class="card-inner-wrapper">
+              <div
+                id="w-node-_9f150f93-1cec-7c44-d201-5c7b1843ac67-2af3a012"
+                class="card-inner"
+              >
+                <div class="heading-wrapper-card">
+                  <h3 class="heading-style-h3">Fisch &amp; Fleisch</h3>
+                </div>
+                <div class="card-inner-list">
+                  <div
+                    class="list-item"
+                    v-for="(meat, index) in meatFish"
+                    :key="`meat_${index}`"
+                  >
+                    <div class="list-item-data">{{ meat.name }}</div>
+                    <div class="price-category-wrapper">
+                      <div class="price-category"></div>
+                      <div
+                        class="price-category"
+                        v-if="getPriceCategory(meat.prices) > 1"
+                      ></div>
+                      <div
+                        class="price-category"
+                        v-if="getPriceCategory(meat.prices) > 2"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="card-inner-list">
-                <div
-                  class="list-item"
-                  v-for="(meat, index) in meatFish"
-                  :key="`meat_${index}`"
-                >
-                  <div class="list-item-data">{{ meat.name }}</div>
-                  <div class="price-category-wrapper">
-                    <div class="price-category"></div>
-                    <div
-                      class="price-category"
-                      v-if="getPriceCategory(meat.prices) > 1"
-                    ></div>
-                    <div
-                      class="price-category"
-                      v-if="getPriceCategory(meat.prices) > 2"
-                    ></div>
+              <div class="card-inner" v-if="plantBased.length">
+                <div class="heading-wrapper-card">
+                  <h3 class="heading-style-h3">Plant Based</h3>
+                </div>
+                <div class="card-inner-list">
+                  <div
+                    class="list-item"
+                    v-for="(item, index) in plantBased"
+                    :key="`plantBased_${index}`"
+                  >
+                    <div class="list-item-data">{{ item.name }}</div>
+                    <div class="price-category-wrapper">
+                      <div class="price-category"></div>
+                      <div
+                        class="price-category"
+                        v-if="getPriceCategory(item.prices) > 1"
+                      ></div>
+                      <div
+                        class="price-category"
+                        v-if="getPriceCategory(item.prices) > 2"
+                      ></div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -357,6 +387,7 @@ const getPriceCategory = (itemPrices) => {
             Informationen zu den enthaltenen Allergenen finden Sie auf unserer
             Website.
           </div>
+          <LegendBar />
           <a href="index.html" class="menu w-inline-block">
             <div class="icon-1x1-medium w-embed">
               <svg
