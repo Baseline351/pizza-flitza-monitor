@@ -1,25 +1,42 @@
 <script setup>
 import { onBeforeMount, ref } from "vue";
 import { getData } from "../composables/getData";
+import { useFitToScreen } from "../composables/useFitToScreen";
+import DietIcon from "./DietIcon.vue";
+import LegendBar from "./LegendBar.vue";
 
 const salats = ref([]);
 const sideDishes = ref([]);
+const sideDishesToday = ref([]);
+const sideDishGroups = ref([]);
 const dips = ref([]);
 const drinks = ref([]);
+const drinkGroups = ref([]);
 const sizes = ref([]);
 const baguettes = ref([]);
+const diyBaguette = ref(null);
+const diyIngredients = ref([]);
 const ingredients = ref([]);
 const prices = ref([]);
+const container = ref(null);
 
 const fetchData = async () => {
   const fullData = await getData();
   salats.value = fullData.salats.value;
   sideDishes.value = fullData.sideDishes.value;
+  sideDishesToday.value = fullData.sideDishesToday.value;
+  sideDishGroups.value = fullData.sideDishGroups.value;
   dips.value = fullData.dips.value;
   prices.value = fullData.prices;
   drinks.value = fullData.drinks.value;
+  drinkGroups.value = fullData.drinkGroups.value;
   sizes.value = fullData.sizes;
   baguettes.value = fullData.baguettes.value;
+  baguettes.value.forEach((element) => {
+    element.dietFlags = fullData.getDietFlags(element);
+  });
+  diyBaguette.value = fullData.diyBaguette.value;
+  diyIngredients.value = fullData.diyIngredients.value;
   ingredients.value = fullData.ingredients.value;
 };
 
@@ -27,10 +44,25 @@ onBeforeMount(() => {
   fetchData();
 });
 
+useFitToScreen(container);
+
+// für den Hinweis auf dem Tagesangebot, z.B. "nur montags"
+const getTodayName = () => {
+  const weekdays = [
+    "sonntags",
+    "montags",
+    "dienstags",
+    "mittwochs",
+    "donnerstags",
+    "freitags",
+    "samstags",
+  ];
+  return weekdays[new Date().getDay()];
+};
+
 // const { sizes, ingredients } = toRefs(props);
 
 const getPrice = (price) => {
-
   const p = (price / 100).toFixed(2).replace(".", ",");
   return p;
 };
@@ -52,9 +84,9 @@ const getIngredient = (thisIngredients) => {
       } else {
         ingredientsList.push(ingredient.name);
       }
-    }else {
-      console.log('ingredient nicht gefunden: ', elem);
-      ingredientsList.push('?');
+    } else {
+      console.log("ingredient nicht gefunden: ", elem);
+      ingredientsList.push("?");
     }
   });
   if (ingredientsList.length) {
@@ -62,7 +94,6 @@ const getIngredient = (thisIngredients) => {
   } else {
     return "-";
   }
-
 };
 </script>
 
@@ -73,7 +104,7 @@ const getIngredient = (thisIngredients) => {
         id="w-node-_88128173-ba83-e80d-74ec-34a09b97115b-3d67580d"
         class="content-wrapper"
       >
-        <div class="container is-grid-screen-3">
+        <div class="container is-grid-screen-3" ref="container">
           <div
             id="w-node-_9d5a2b14-a823-63aa-53ab-f0b263ed6f02-3d67580d"
             class="heading-wrapper"
@@ -95,14 +126,12 @@ const getIngredient = (thisIngredients) => {
             <div
               v-if="ingredients.length"
               id="w-node-ef634821-5846-417d-5b34-4ac807eb5879-3d67580d"
-              class="card-wrapper"
+              class="card-wrapper is-auto-column is-wide-first"
             >
-              <div
-                id="w-node-_947ae13f-46db-a3ab-be42-cd3549f728fd-3d67580d"
-                class="card-inner"
-              >
+              <div class="card-inner">
                 <div class="heading-wrapper-card">
                   <h3 class="heading-style-h3">Salate</h3>
+                  <div class="info-text">inkl. Dressing gratis</div>
                 </div>
                 <div class="card-inner-list">
                   <div
@@ -121,52 +150,64 @@ const getIngredient = (thisIngredients) => {
                 </div>
               </div>
               <div
-                id="w-node-_95363b04-4bf4-62f3-9339-38f1edaedb4a-3d67580d"
-                class="card-inner-wrapper"
+                class="card-inner"
+                v-for="(group, index) in sideDishGroups"
+                :key="`sideDishGroup_${index}`"
               >
-                <div
-                  id="w-node-_396f3b68-5a66-7da0-1c7f-df08e8b0bcf0-3d67580d"
-                  class="card-inner"
-                >
-                  <div class="heading-wrapper-card">
-                    <h3 class="heading-style-h3">Beilagen</h3>
-                  </div>
-                  <div class="card-inner-list">
-                    <div
-                      class="list-item"
-                      v-for="(sideDish, index) in sideDishes"
-                      :key="`sideDish_${index}`"
-                    >
-                      <div class="list-item-data">{{ sideDish.name }}</div>
-                      <div class="product-price">
-                        <div class="product-price-value">
-                          {{ getPrice(sideDish.prices[0].value) }}
-                        </div>
-                        <div class="product-price-currency">€</div>
+                <div class="heading-wrapper-card">
+                  <h3 class="heading-style-h3">{{ group.name }}</h3>
+                </div>
+                <div class="card-inner-list">
+                  <div
+                    class="list-item"
+                    v-for="(sideDish, dishIndex) in group.articles"
+                    :key="`sideDish_${index}_${dishIndex}`"
+                  >
+                    <div class="list-item-data">{{ sideDish.name }}</div>
+                    <div class="product-price">
+                      <div class="product-price-value">
+                        {{ getPrice(sideDish.prices[0].value) }}
                       </div>
+                      <div class="product-price-currency">€</div>
                     </div>
                   </div>
                 </div>
                 <div
-                  id="w-node-_3122de1c-4ea3-fa54-1391-81329d784283-3d67580d"
-                  class="card-inner"
+                  class="offer-banner"
+                  v-for="(offer, offerIndex) in group.offers"
+                  :key="`offer_${index}_${offerIndex}`"
                 >
-                  <div class="heading-wrapper-card">
-                    <h3 class="heading-style-h3">Dips</h3>
-                  </div>
-                  <div class="card-inner-list">
-                    <div
-                      class="list-item"
-                      v-for="(dip, index) in dips"
-                      :key="`dips_${index}`"
-                    >
-                      <div class="list-item-data">{{ dip.name }}</div>
-                      <div class="product-price">
-                        <div class="product-price-value">
-                          {{ getPrice(dip.prices[0].value) }}
-                        </div>
-                        <div class="product-price-currency">€</div>
+                  <div class="offer-banner-day">Nur {{ getTodayName() }}</div>
+                  <div class="offer-banner-row">
+                    <div>{{ offer.name }}</div>
+                    <div class="product-price">
+                      <div class="product-price-value">
+                        {{ getPrice(offer.prices[0].value) }}
                       </div>
+                      <div class="product-price-currency">€</div>
+                    </div>
+                  </div>
+                  <div class="offer-banner-description">
+                    {{ offer.description }}
+                  </div>
+                </div>
+              </div>
+              <div class="card-inner">
+                <div class="heading-wrapper-card">
+                  <h3 class="heading-style-h3">Dips</h3>
+                </div>
+                <div class="card-inner-list">
+                  <div
+                    class="list-item"
+                    v-for="(dip, index) in dips"
+                    :key="`dips_${index}`"
+                  >
+                    <div class="list-item-data">{{ dip.name }}</div>
+                    <div class="product-price">
+                      <div class="product-price-value">
+                        {{ getPrice(dip.prices[0].value) }}
+                      </div>
+                      <div class="product-price-currency">€</div>
                     </div>
                   </div>
                 </div>
@@ -180,31 +221,31 @@ const getIngredient = (thisIngredients) => {
             <div class="text-bold">
               Kalte erfrischung<br /><span class="text-medium"
                 >Was passt besser zu einer heißen Pizza als ein eiskaltes
-                Getränk?</span
+                Getränk? Alle Preise inklusive Pfand.</span
               >
             </div>
             <div
               id="w-node-_7bf642af-25aa-aa5b-3b9a-f845623e1f7c-3d67580d"
-              class="card-wrapper"
+              class="card-wrapper is-auto-column"
               v-if="ingredients.length"
             >
               <div
-                id="w-node-_7bf642af-25aa-aa5b-3b9a-f845623e1f7d-3d67580d"
                 class="card-inner"
+                v-for="(group, index) in drinkGroups"
+                :key="`drinkGroup_${index}`"
               >
                 <div class="heading-wrapper-card">
-                  <h3 class="heading-style-h3">Getränke</h3>
-                  <div class="info-text">Alle Preise inklusive Pfand</div>
+                  <h3 class="heading-style-h3">{{ group.name }}</h3>
                 </div>
-                <div class="card-inner-list is-two-column">
+                <div class="card-inner-list">
                   <div
                     class="list-item"
-                    v-for="(drink, index) in drinks"
-                    :key="`drinks_${index}`"
+                    v-for="(drink, drinkIndex) in group.articles"
+                    :key="`drinks_${index}_${drinkIndex}`"
                   >
                     <div class="list-item-data">{{ drink.name }}</div>
                     <div class="product-price">
-                      <div class="product-price-volume">
+                      <div class="product-price-volume" v-if="!group.size">
                         {{ getSize(drink.prices[0].sizeId) }}
                       </div>
                       <div class="product-price-value">
@@ -217,13 +258,57 @@ const getIngredient = (thisIngredients) => {
               </div>
             </div>
           </div>
-          <div
-            id="w-node-_90ebd162-d652-23a7-21f8-81600b71e275-3d67580d"
-            class="product-grid-bguette"
-          >
+          <div class="product-grid-bguette">
             <div class="heading-wrapper-card is-baguette">
               <h2 class="heading-style-h2">Baguettes<br /></h2>
               <div class="text-medium">Aus eigener Herstellung</div>
+            </div>
+
+            <div class="info-flag is-inline">
+              <img
+                src="../assets/images/zigzag.svg"
+                loading="lazy"
+                alt=""
+                class="zigzag"
+              />
+              <div>
+                Zu jedem Baguette
+                <span class="text-medium">(inkl. Kräuterbutter)</span> gibt es
+                einen Dip gratis
+              </div>
+            </div>
+
+            <div class="diy-wrapper" v-if="diyBaguette">
+              <div class="pruduct-head-wrapper">
+                <div class="product-title">{{ diyBaguette.name }}</div>
+                <div class="product-price">
+                  <div class="product-price-value">
+                    {{ getPrice(diyBaguette.prices[0].value) }}
+                  </div>
+                  <div class="product-price-currency">€</div>
+                </div>
+              </div>
+              <div class="product-description">
+                {{ getIngredient(diyBaguette.ingredients) }}
+              </div>
+              <div class="diy-subline">
+                Hier zwei Zutaten nach Belieben dazuwählen:
+              </div>
+              <div class="diy-list">
+                <div
+                  class="list-item"
+                  v-for="(ingredient, index) in diyIngredients"
+                  :key="`diyIngredient_${index}`"
+                >
+                  <div class="list-item-data">{{ ingredient.name }}</div>
+                  <div class="product-price">
+                    <div class="product-price-value">
+                      {{ getPrice(ingredient.value) }}
+                    </div>
+                    <div class="product-price-currency">€</div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div
@@ -232,7 +317,16 @@ const getIngredient = (thisIngredients) => {
               :key="`baguettes_${index}`"
             >
               <div class="pruduct-head-wrapper">
-                <div class="product-title">{{ baguette.name }}</div>
+                <div class="product-title">
+                  {{ baguette.name }}
+                  <span class="diet-icons">
+                    <DietIcon
+                      v-for="(flag, flagIndex) in baguette.dietFlags"
+                      :key="`baguette_flag_${flagIndex}`"
+                      :flag="flag"
+                    />
+                  </span>
+                </div>
                 <div class="product-price">
                   <div class="product-price-value">
                     {{ getPrice(baguette.prices[0].value) }}
@@ -251,6 +345,7 @@ const getIngredient = (thisIngredients) => {
             Informationen zu den enthaltenen Allergenen finden Sie auf unserer
             Website.
           </div>
+          <LegendBar />
           <a href="index.html" class="menu w-inline-block">
             <div class="icon-1x1-medium w-embed">
               <svg
@@ -286,20 +381,6 @@ const getIngredient = (thisIngredients) => {
               </svg>
             </div>
           </a>
-        </div>
-        <div class="info-flag">
-          <img
-            src="../assets/images/zigzag.svg"
-            loading="lazy"
-            alt=""
-            class="zigzag"
-          />
-          <div>
-            Zu jedem Baguette
-            <span class="text-medium">(inkl. Kräuterbutter)</span> und Salat
-            gibtes eines dieser Dressings gratis:<br />Hausdressing-knobi
-            Remoulade, Tzaziki, Curry
-          </div>
         </div>
       </div>
     </main>

@@ -1,27 +1,51 @@
 <script setup>
 import { onBeforeMount, ref } from "vue";
 import { getData } from "../composables/getData";
+import { useFitToScreen } from "../composables/useFitToScreen";
+import DietIcon from "./DietIcon.vue";
+import LegendBar from "./LegendBar.vue";
 
 const pizzen = ref([]);
+const kidsMenu = ref(null);
+const sizes = ref([]);
+const container = ref(null);
 
 const fetchData = async () => {
   const fullData = await getData();
   pizzen.value = fullData.pizzen.value;
+  sizes.value = fullData.sizes;
+  pizzen.value.forEach((element) => {
+    element.dietFlags = fullData.getDietFlags(element);
+  });
+  kidsMenu.value = fullData.kidsMenu.value;
+  if (kidsMenu.value) {
+    kidsMenu.value.dietFlags = fullData.getDietFlags(kidsMenu.value);
+  }
 };
 
 onBeforeMount(() => {
   fetchData();
 });
 
+useFitToScreen(container);
+
 const getPrice = (price) => {
   const p = (price / 100).toFixed(2).replace(".", ",");
   return p;
 };
 
+// Mini, Single und Jumbo werden als Punkt angezeigt, siehe Legende unten
+const getSizeDot = (sizeId) => {
+  if (sizeId === 1) return "is-mini";
+  if (sizeId === 2) return "is-single";
+  if (sizeId === 3) return "is-jumbo";
+  return "";
+};
+
+// alle anderen Größen (z.B. Kidsmenü) behalten ihren Namen aus dem Shop
 const getSize = (sizeId) => {
-  if (sizeId === 1) return "Mini:";
-  if (sizeId === 2) return "Single:";
-  if (sizeId === 3) return "Jumbo:";
+  const size = sizes.value.find((el) => el.id === sizeId);
+  return size ? `${size.name}:` : "";
 };
 </script>
 
@@ -29,9 +53,33 @@ const getSize = (sizeId) => {
   <div class="page-wrapper">
     <main class="main-wrapper">
       <div class="content-wrapper">
-        <div class="container">
-          <div class="heading-wrapper">
-            <h1 class="heading-style-h1">Leckere Empfehlungen des Hauses</h1>
+        <div class="container" ref="container">
+          <div class="heading-row">
+            <div class="heading-wrapper">
+              <h1 class="heading-style-h1">Leckere Empfehlungen des Hauses</h1>
+            </div>
+            <div class="extra-card" v-if="kidsMenu">
+              <div class="pruduct-head-wrapper">
+                <div class="product-title">
+                  {{ kidsMenu.name }}
+                  <span class="diet-icons">
+                    <DietIcon
+                      v-for="(flag, flagIndex) in kidsMenu.dietFlags"
+                      :key="`kids_flag_${flagIndex}`"
+                      :flag="flag"
+                    />
+                  </span>
+                </div>
+                <div class="product-price">
+                  <div class="product-price-value">
+                    {{ getPrice(kidsMenu.prices[0].value) }}
+                  </div>
+                  <div class="product-price-currency">€</div>
+                </div>
+              </div>
+              <!-- fester Text, im Shop steht noch die alte Beschreibung -->
+              <div class="product-description">Mit Belag und Saft nach Wahl</div>
+            </div>
           </div>
 
           <div v-if="pizzen.length" class="product-grid-pizza">
@@ -40,7 +88,16 @@ const getSize = (sizeId) => {
               class="product-item"
               :key="`pizza_${index}`"
             >
-              <div class="product-title">{{ pizza.name }}</div>
+              <div class="product-title">
+                {{ pizza.name }}
+                <span class="diet-icons">
+                  <DietIcon
+                    v-for="(flag, flagIndex) in pizza.dietFlags"
+                    :key="`pizza_flag_${flagIndex}`"
+                    :flag="flag"
+                  />
+                </span>
+              </div>
               <div class="product-description">
                 {{ pizza.description }}
               </div>
@@ -51,13 +108,11 @@ const getSize = (sizeId) => {
                   :key="`price_${index}`"
                 >
                   <div
-                    class="product-item-size"
-                    v-if="
-                      price.sizeId === 1 ||
-                      price.sizeId === 2 ||
-                      price.sizeId === 3
-                    "
-                  >
+                    class="size-dot"
+                    :class="getSizeDot(price.sizeId)"
+                    v-if="getSizeDot(price.sizeId)"
+                  ></div>
+                  <div class="product-item-size" v-else>
                     {{ getSize(price.sizeId) }}
                   </div>
                   <div class="product-price">
@@ -76,6 +131,21 @@ const getSize = (sizeId) => {
             Informationen zu den enthaltenen Allergenen finden Sie auf unserer
             Website.
           </div>
+          <div class="legend">
+            <div class="legend-item">
+              <div class="size-dot is-mini"></div>
+              <div class="legend-label">Mini</div>
+            </div>
+            <div class="legend-item">
+              <div class="size-dot is-single"></div>
+              <div class="legend-label">Single</div>
+            </div>
+            <div class="legend-item">
+              <div class="size-dot is-jumbo"></div>
+              <div class="legend-label">Jumbo</div>
+            </div>
+          </div>
+          <LegendBar />
           <a href="index.html" class="menu w-inline-block">
             <div class="icon-1x1-medium w-embed">
               <svg

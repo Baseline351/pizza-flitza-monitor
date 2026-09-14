@@ -35,12 +35,72 @@ export async function getData() {
     },
   };
 
+  // Zutaten, die im Shop nicht als eigener Artikel hinterlegt sind.
+  // Namen stammen aus den Produktbeschreibungen im Shop.
+  // Ids pro Standort, da dieselbe Id unterschiedlich belegt sein kann.
+  const missing_ingredients = {
+    zeven: {
+      46: { name: "Tomatensoße", additives: [] },
+      1165: { name: "Kürbis", additives: [] },
+      1171: { name: "Bruschettamix", additives: [] },
+      1195: { name: "BBQ-Soße", additives: [] },
+      1197: { name: "Sucuk", additives: [34] },
+    },
+    sittensen: {
+      20: { name: "Mozzarella", additives: [21] },
+      46: { name: "Tomatensoße", additives: [] },
+      1171: { name: "Kürbis", additives: [] },
+      1185: { name: "Bruschettamix", additives: [] },
+      1196: { name: "BBQ-Soße", additives: [] },
+      1197: { name: "Sucuk", additives: [34] },
+    },
+  };
+
+  // Zusatzstoff-Ids aus dem Shop (Gruppen "Allergene" und "Freiwillig")
+  const additive_ids = {
+    milch: 21,
+    ei: 22,
+    fisch: 23,
+    krebstiere: 25,
+    weichtiere: 27,
+    rind: 34,
+    schwein: 35,
+    gefluegel: 36,
+  };
+
+  // Zutaten, bei denen im Shop die Zusatzstoffe fehlen.
+  // Ohne diese Korrektur würde z.B. Thunfisch als vegetarisch gelten.
+  // Hier nach Namen, da unterschiedliche Ids Sittensen / Zeven.
+  const additive_corrections = {
+    Thunfisch: [additive_ids.fisch],
+    Shrimps: [additive_ids.krebstiere],
+    "Frutti di Mare": [additive_ids.fisch, additive_ids.krebstiere],
+    Sucuk: [additive_ids.rind],
+  };
+
   const findArticleGroupById = (obj, id) => {
     if (obj.id === id) {
       return obj;
     } else if (obj.articleGroups) {
       for (let i = 0; i < obj.articleGroups.length; i++) {
         const match = findArticleGroupById(obj.articleGroups[i], id);
+        if (match) {
+          return match;
+        }
+      }
+    }
+    return null;
+  };
+
+  // wie findArticleGroupById, aber über den Namen. Nötig für Gruppen, die
+  // je Standort woanders hängen (Plant Based liegt in Zeven unter Käse,
+  // in Sittensen unter den versteckten Zutaten).
+  const findArticleGroupByName = (obj, name) => {
+    if (obj.name === name) {
+      return obj;
+    } else if (obj.articleGroups) {
+      for (let i = 0; i < obj.articleGroups.length; i++) {
+        const match = findArticleGroupByName(obj.articleGroups[i], name);
         if (match) {
           return match;
         }
@@ -57,10 +117,46 @@ export async function getData() {
     }
   };
 
+  const getMissingIngredients = () => {
+    if (route.params.location === "zeven") {
+      return missing_ingredients.zeven;
+    } else {
+      return missing_ingredients.sittensen;
+    }
+  };
+
+  // Prüft die Wochentag-Verfügbarkeit aus dem Shop (1 = Montag ... 7 = Sonntag)
+  const isAvailableToday = (element) => {
+    const weekday = element.availabilities.find((el) => el.type === "weekday");
+    if (!weekday) {
+      return true;
+    }
+    const today = new Date().getDay();
+    return weekday.value.includes(today === 0 ? "7" : `${today}`);
+  };
+
+  // Der Shop liefert die Preise in beliebiger Reihenfolge und manchmal doppelt.
+  // Auf dem Monitor sollen sie immer Mini, Single, Jumbo stehen und jede Größe
+  // nur einmal. Bei doppelten Größen gilt der erste Preis aus dem Shop.
+  const sort_prices = (prices) => {
+    const sorted = [];
+    [...prices]
+      .sort((a, b) => a.sizeId - b.sizeId)
+      .forEach((element) => {
+        if (!sorted.find((el) => el.sizeId === element.sizeId)) {
+          sorted.push(element);
+        }
+      });
+    return sorted;
+  };
+
   const filteredPizza = ref([]);
+  // Das Kidsmenü steht auf dem Monitor extra neben der Überschrift
+  const kidsMenu = ref(null);
   const filterPizza = () => {
     const pizza = findArticleGroupById(data.value, getId("pizza"));
     filteredPizza.value = [];
+    kidsMenu.value = null;
     pizza.articles.forEach((element) => {
       if (
         (element.availabilities.length === 1 &&
@@ -69,7 +165,30 @@ export async function getData() {
           new Date(element.availabilities[0].value) > new Date() &&
           new Date(element.availabilities[1].value) < new Date())
       ) {
-        filteredPizza.value.push(element);
+        element.prices = sort_prices(element.prices);
+        if (element.name.includes("Kidsmen")) {
+          kidsMenu.value = element;
+        } else {
+          filteredPizza.value.push(element);
+        }
+      }
+    });
+  };
+
+  // Fleischersatz steht als eigene Spalte neben Fisch & Fleisch.
+  // Nur Artikel mit Pizzapreis, z.B. Falafel gibt es laut Shop nur auf Salat.
+  const filteredPlantBased = ref([]);
+  const filter_plant_based = () => {
+    filteredPlantBased.value = [];
+    const ingredients = findArticleGroupById(data.value, getId("ingredients"));
+    // hier nach Namen da unterschiedliche Ids Sittensen / Zeven
+    const plantBased = findArticleGroupByName(ingredients, "Plant Based");
+    if (!plantBased) {
+      return;
+    }
+    plantBased.articles.forEach((element) => {
+      if (element.prices.find((el) => el.sizeId === 2)) {
+        filteredPlantBased.value.push(element);
       }
     });
   };
@@ -135,7 +254,36 @@ export async function getData() {
     const side_dishes = findArticleGroupById(data.value, getId("side_dishes"));
     filteredSideDishes.value = [];
     side_dishes.articles.forEach((element) => {
-      filteredSideDishes.value.push(element);
+      // Artikel mit Wochentag (z.B. Flitzastangen) stehen im Banner, nicht in der Liste
+      const weekday = element.availabilities.find(
+        (el) => el.type === "weekday"
+      );
+      if (!weekday) {
+        filteredSideDishes.value.push(element);
+      }
+    });
+  };
+
+  // Beilagen werden auf dem Monitor nach Art getrennt. Der Shop hat dafür
+  // keine Untergruppen, deshalb hier über den Namen.
+  // Die letzte Gruppe ohne Namen sammelt alles ein, was übrig bleibt.
+  const side_dish_groups = [
+    { name: "Pizzabrötchen", names: ["Pizzabrötchen", "Pizzabrot"] },
+    { name: "Fingerfood", names: [] },
+  ];
+
+  // Beilagen, die es nur an bestimmten Wochentagen gibt (für den Banner)
+  const filteredSideDishesToday = ref([]);
+  const filter_side_dishes_today = () => {
+    const side_dishes = findArticleGroupById(data.value, getId("side_dishes"));
+    filteredSideDishesToday.value = [];
+    side_dishes.articles.forEach((element) => {
+      const weekday = element.availabilities.find(
+        (el) => el.type === "weekday"
+      );
+      if (weekday && isAvailableToday(element)) {
+        filteredSideDishesToday.value.push(element);
+      }
     });
   };
 
@@ -157,12 +305,155 @@ export async function getData() {
     });
   };
 
+  // Der Shop liefert die Getränke in einer flachen Liste, hier werden sie
+  // für den Monitor gruppiert. Zuordnung über die Größe, Wasser und Wein
+  // haben dieselbe (0,75 l), deshalb dort zusätzlich über den Namen.
+  // Die letzte Gruppe ohne Größen sammelt alles ein, was übrig bleibt.
+  const drink_groups = [
+    { name: "Limo", sizes: ["1 l"] },
+    { name: "Dosen", sizes: ["0,33 l"] },
+    { name: "Säfte", sizes: ["0,2 l"] },
+    { name: "Wasser", names: ["Mineralwasser"] },
+    { name: "Weine", sizes: ["0,75 l"] },
+    { name: "Weitere", sizes: [] },
+  ];
+
+  const groupedSideDishes = ref([]);
+  const group_side_dishes = () => {
+    groupedSideDishes.value = [];
+    const rest = [...filteredSideDishes.value];
+    const restToday = [...filteredSideDishesToday.value];
+    side_dish_groups.forEach((group) => {
+      const matches = (element) => {
+        if (!group.names.length) {
+          return true;
+        }
+        return group.names.some((el) => element.name.includes(el));
+      };
+      const articles = [];
+      for (let i = rest.length - 1; i >= 0; i--) {
+        if (matches(rest[i])) {
+          articles.unshift(rest[i]);
+          rest.splice(i, 1);
+        }
+      }
+      // das Tagesangebot steht als Banner in seiner eigenen Gruppe
+      const offers = [];
+      for (let i = restToday.length - 1; i >= 0; i--) {
+        if (matches(restToday[i])) {
+          offers.unshift(restToday[i]);
+          restToday.splice(i, 1);
+        }
+      }
+      if (articles.length || offers.length) {
+        groupedSideDishes.value.push({
+          name: group.name,
+          articles: articles,
+          offers: offers,
+        });
+      }
+    });
+  };
+
+  // Die Größe steht schon neben dem Preis, im Namen kann sie weg.
+  // Aus "Cola 0,33L" wird "Cola", "Mineralwasser mit Sprudel" bleibt.
+  const shorten_drink_name = (name) => {
+    return name.replace(/\s*\d+([.,]\d+)?\s*[lL]$/, "").trim();
+  };
+
+  const groupedDrinks = ref([]);
+  const group_drinks = () => {
+    groupedDrinks.value = [];
+    const rest = [...filteredDrinks.value];
+    drink_groups.forEach((group) => {
+      const articles = [];
+      for (let i = rest.length - 1; i >= 0; i--) {
+        const element = rest[i];
+        const size = data.value.sizes.find(
+          (el) => el.id === element.prices[0].sizeId
+        );
+        const matchesName =
+          group.names &&
+          group.names.some((el) => element.name.includes(el));
+        const matchesSize =
+          group.sizes && size && group.sizes.includes(size.name);
+        // Gruppe ohne Größen und ohne Namen ist die Sammelgruppe
+        const isRest = !group.names && group.sizes && !group.sizes.length;
+        if (matchesName || matchesSize || isRest) {
+          articles.unshift({
+            name: shorten_drink_name(element.name),
+            prices: element.prices,
+          });
+          rest.splice(i, 1);
+        }
+      }
+      if (articles.length) {
+        // Haben alle dieselbe Größe, steht sie einmal an der Überschrift
+        // statt in jeder Zeile. Das spart Platz und liest sich ruhiger.
+        const sizeIds = articles.map((el) => el.prices[0].sizeId);
+        const sameSize = sizeIds.every((el) => el === sizeIds[0]);
+        const size = data.value.sizes.find((el) => el.id === sizeIds[0]);
+        // geschütztes Leerzeichen, damit "0,33 l" nicht getrennt wird
+        const sizeName = size ? size.name.replace(" ", "\u00a0") : "";
+        groupedDrinks.value.push({
+          name: sameSize && size ? `${group.name} ${sizeName}` : group.name,
+          size: sameSize && size ? size.name : "",
+          articles: articles,
+        });
+      }
+    });
+  };
+
   const filteredBaguettes = ref([]);
+  // Das "Do It Yourself Baguette" steht auf dem Monitor extra neben den Baguettes
+  const diyBaguette = ref(null);
   const filter_baguettes = () => {
     const baguette = findArticleGroupById(data.value, getId("baguette"));
     filteredBaguettes.value = [];
+    diyBaguette.value = null;
     baguette.articles.forEach((element) => {
-      filteredBaguettes.value.push(element);
+      if (element.name.includes("Do It Yourself")) {
+        diyBaguette.value = element;
+      } else {
+        filteredBaguettes.value.push(element);
+      }
+    });
+  };
+
+  // Zutaten, die man beim "Do It Yourself Baguette" dazuwählen kann
+  const diyIngredients = ref([]);
+  const collect_diy_ingredients = () => {
+    diyIngredients.value = [];
+    if (!diyBaguette.value) {
+      return;
+    }
+    // hier nach Namen da unterschiedliche Ids Sittensen / Zeven
+    const group = data.value.articleDependencyAttributeGroups.find(
+      (el) => el.name === "2 Auswahlen"
+    );
+    if (!group) {
+      return;
+    }
+    const dependency = diyBaguette.value.articleDependencyGroups.find(
+      (el) => el.articleDependencyAttributeGroupId === group.id
+    );
+    if (!dependency) {
+      return;
+    }
+    const size = data.value.sizes.find((el) => el.name === "Baguette");
+    dependency.partitions.forEach((partition) => {
+      partition.articleIds.forEach((id) => {
+        const ingredient = allIngredients.value.find((el) => el.id === id);
+        const price =
+          ingredient &&
+          ingredient.prices.find((el) => el.sizeId === (size && size.id));
+        if (price) {
+          diyIngredients.value.push({
+            name: ingredient.name,
+            value: price.value,
+          });
+        }
+      });
     });
   };
 
@@ -170,11 +461,85 @@ export async function getData() {
   const collect_ingredients = () => {
     const ingredients = findArticleGroupById(data.value, getId("ingredients"));
     allIngredients.value = [];
-    ingredients.articleGroups.forEach((group) => {
-      group.articles.forEach((article) => {
-        allIngredients.value.push(article);
-      });
+    // rekursiv, da es Untergruppen in Untergruppen gibt (z.B. Käse > Plant Based)
+    const collect_group = (group) => {
+      if (group.articles) {
+        group.articles.forEach((article) => {
+          allIngredients.value.push(article);
+        });
+      }
+      if (group.articleGroups) {
+        group.articleGroups.forEach((subGroup) => {
+          collect_group(subGroup);
+        });
+      }
+    };
+    collect_group(ingredients);
+    // Zutaten ergänzen, die im Shop nicht als Artikel hinterlegt sind
+    const missing = getMissingIngredients();
+    Object.keys(missing).forEach((id) => {
+      if (!allIngredients.value.find((el) => el.id === Number(id))) {
+        allIngredients.value.push({
+          id: Number(id),
+          name: missing[id].name,
+          additives: missing[id].additives,
+          prices: [],
+        });
+      }
     });
+  };
+
+  // Symbole für die Legende aus den Zusatzstoffen der Zutaten ableiten.
+  // Ist eine Zutat unbekannt, wird bewusst kein vegan/vegetarisch angezeigt.
+  const getDietFlags = (article) => {
+    const flags = [];
+    const additives = [];
+    let complete = true;
+    if (!article.ingredients || !article.ingredients.length) {
+      return flags;
+    }
+    article.ingredients.forEach((element) => {
+      const ingredient = allIngredients.value.find(
+        (el) => el.id === element.articlesId
+      );
+      if (!ingredient) {
+        complete = false;
+        return;
+      }
+      const correction = additive_corrections[ingredient.name.trim()];
+      if (correction) {
+        correction.forEach((el) => additives.push(el));
+      }
+      ingredient.additives.forEach((el) => additives.push(el));
+    });
+    if (additives.includes(additive_ids.rind)) {
+      flags.push("rind");
+    }
+    if (additives.includes(additive_ids.schwein)) {
+      flags.push("schwein");
+    }
+    if (additives.includes(additive_ids.gefluegel)) {
+      flags.push("gefluegel");
+    }
+    if (
+      additives.includes(additive_ids.fisch) ||
+      additives.includes(additive_ids.krebstiere) ||
+      additives.includes(additive_ids.weichtiere)
+    ) {
+      flags.push("fisch");
+    }
+    if (flags.length || !complete) {
+      return flags;
+    }
+    if (
+      additives.includes(additive_ids.milch) ||
+      additives.includes(additive_ids.ei)
+    ) {
+      flags.push("vegetarisch");
+    } else {
+      flags.push("vegan");
+    }
+    return flags;
   };
 
   const data = ref({});
@@ -224,28 +589,24 @@ export async function getData() {
     ],
   };
 
+  // PK1, PK2 und PK3 sind die drei Preisklassen der Beläge. Jede Klasse
+  // enthält ihren eigenen Preis für Mini, Single und Jumbo.
+  // Auf dem Monitor steht je Größe eine Spalte mit den drei Klassen
+  // untereinander, deshalb wird hier über Kreuz eingelesen: aus jeder
+  // Klasse der Preis für diese eine Größe. Zugriff über die sizeId,
+  // damit die Reihenfolge im Shop egal ist.
   const set_prices_self_arrange = (obj) => {
     try {
-      prices_self_arrange.mini[0].string = (obj.PK1[0].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.mini[0].math = obj.PK1[0].value;
-      prices_self_arrange.mini[1].string = (obj.PK1[1].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.mini[1].math = obj.PK1[1].value;
-      prices_self_arrange.mini[2].string = (obj.PK1[2].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.mini[2].math = obj.PK1[2].value;
-
-      prices_self_arrange.single[0].string = (obj.PK2[0].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.single[0].math = obj.PK2[0].value;
-      prices_self_arrange.single[1].string = (obj.PK2[1].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.single[1].math = obj.PK2[1].value;
-      prices_self_arrange.single[2].string = (obj.PK2[2].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.single[2].math = obj.PK2[2].value;
-
-      prices_self_arrange.jumbo[0].string = (obj.PK3[0].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.jumbo[0].math = obj.PK3[0].value;
-      prices_self_arrange.jumbo[1].string = (obj.PK3[1].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.jumbo[1].math = obj.PK3[1].value;
-      prices_self_arrange.jumbo[2].string = (obj.PK3[2].value / 100).toFixed(2).replace('.', ',');
-      prices_self_arrange.jumbo[2].math = obj.PK3[2].value;
+      const fill = (list, sizeId) => {
+        [obj.PK1, obj.PK2, obj.PK3].forEach((priceClass, index) => {
+          const price = priceClass.find((el) => el.sizeId === sizeId);
+          list[index].string = (price.value / 100).toFixed(2).replace(".", ",");
+          list[index].math = price.value;
+        });
+      };
+      fill(prices_self_arrange.mini, 1);
+      fill(prices_self_arrange.single, 2);
+      fill(prices_self_arrange.jumbo, 3);
     } catch (error) {
       console.log('Versteckte PK Preise nicht korrekt eingepflegt');
     }
@@ -303,7 +664,10 @@ export async function getData() {
 */
 
 
-  const url = `https://onlineshop.pizza-flitza.de/${route.params.location}/data/storeMenucard.json`;
+  const apiBase = import.meta.env.DEV
+    ? "/shop-api"
+    : "https://onlineshop.pizza-flitza.de";
+  const url = `${apiBase}/${route.params.location}/data/storeMenucard.json`;
   route.params.location;
   return axios.get(`${url}`).then((response) => {
     data.value = response.data;
@@ -318,6 +682,11 @@ export async function getData() {
     filter_drinks();
     filter_baguettes();
     collect_ingredients();
+    filter_plant_based();
+    filter_side_dishes_today();
+    group_side_dishes();
+    collect_diy_ingredients();
+    group_drinks();
 
     try {
       const filteredIngedrients = findArticleGroupById(
@@ -349,18 +718,26 @@ export async function getData() {
 
     return {
       pizzen: filteredPizza,
+      kidsMenu: kidsMenu,
       saucen: filteredSauce,
       prices: prices_self_arrange,
       meatFish: filteredMeatFish,
       veggies: filteredVeggies,
       cheese: filteredCheese,
+      plantBased: filteredPlantBased,
       salats: filteredSalats,
       sideDishes: filteredSideDishes,
+      sideDishGroups: groupedSideDishes,
       dips: filteredDips,
       drinks: filteredDrinks,
+      drinkGroups: groupedDrinks,
       sizes: data.value.sizes,
       baguettes: filteredBaguettes,
+      diyBaguette: diyBaguette,
+      diyIngredients: diyIngredients,
+      sideDishesToday: filteredSideDishesToday,
       ingredients: allIngredients,
+      getDietFlags: getDietFlags,
       route: route,
     };
   });
