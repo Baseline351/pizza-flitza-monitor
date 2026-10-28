@@ -120,13 +120,44 @@ export function useFitToScreen(element) {
     container.style.transform = `scale(${scale})`;
   };
 
+  // Laufende Animationen vergrößern Elemente kurzzeitig, z.B. der pulsierende
+  // Banner beim Tagesangebot. Wird mitten im Pulsieren gemessen, gilt der
+  // Banner als breiter als seine Karte und die ganze Seite schrumpft aufs
+  // Minimum. Deshalb für die Messung auf den Anfang (ohne Vergrößerung)
+  // stellen und danach an derselben Stelle weiterlaufen lassen.
+  const fitOhneAnimationen = () => {
+    const container = element.value;
+    const animationen =
+      container && container.getAnimations
+        ? container.getAnimations({ subtree: true })
+        : [];
+    const vorher = animationen.map((animation) => ({
+      zeit: animation.currentTime,
+      lief: animation.playState === "running",
+    }));
+    animationen.forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 0;
+    });
+    try {
+      fit();
+    } finally {
+      animationen.forEach((animation, i) => {
+        animation.currentTime = vorher[i].zeit;
+        if (vorher[i].lief) {
+          animation.play();
+        }
+      });
+    }
+  };
+
   const fitDelayed = () => {
     clearTimeout(timeout);
-    timeout = setTimeout(fit, 50);
+    timeout = setTimeout(fitOhneAnimationen, 50);
   };
 
   onMounted(() => {
-    fit();
+    fitOhneAnimationen();
     // die Artikel kommen erst nach dem Laden aus dem Shop dazu
     mutationObserver = new MutationObserver(fitDelayed);
     // greift auch, wenn sich die Höhe ohne neue Elemente ändert
