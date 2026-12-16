@@ -14,10 +14,33 @@ Es gibt drei Bildschirme plus eine Startseite zum Auswählen:
 
 ## Wichtig: Shop vs. dieses Projekt
 
-**Preise und Produktnamen kommen nicht aus diesem Projekt.** Sie werden live aus dem Onlineshop geladen:
+**Preise und Produktnamen kommen nicht aus diesem Projekt.** Sie kommen aus dem
+FoodGenius-Shop des jeweiligen Standorts (Adressen in `config/shops.json`).
 
-`https://onlineshop.pizza-flitza.de/zeven/data/storeMenucard.json`  
-`https://onlineshop.pizza-flitza.de/sittensen/data/storeMenucard.json`
+Ein GitHub-Ablauf (**Actions → „Karte holen“**) holt die Karte einmal am Tag
+(14:20 UTC, also vor dem Pi-Update um 16:50) mit `scripts/fetch-menu.mjs` und speichert sie als
+
+`public/data/zeven/menu.json`  
+`public/data/sittensen/menu.json`
+
+Gespeichert wird nur, wenn die neuen Daten plausibel sind (genug Gruppen, Artikel,
+Pizzen mit Preis, Belag-Kategorien). Sonst bleibt der letzte gute Stand und der
+Ablauf wird rot. Von Hand: in GitHub bei „Karte holen“ auf **Run workflow**, oder
+lokal `npm run karte`.
+
+Was woher kommt:
+
+- **Pizzen, Salate, Beilagen, Dips, Getränke, Baguettes**: die Gruppen im Shop (nach Namen)
+- **Beläge auf Screen 2**: die Extras der „Grundpizza“ im Shop (Soßen, Käse, Fisch & Fleisch,
+  Gemüse & Obst, Plant Based). Die drei Preisklassen ergeben sich aus den Belag-Preisen.
+- **Do-it-yourself-Baguette**: alle Zutaten mit einem Preis für die Größe „Baguette“
+- **Symbole (vegan, vegetarisch, Fisch)**: Diäten und Allergene im Shop. Ohne Angabe kein
+  Symbol; die Legende zeigt nur Symbole, die vorkommen. Rind/Schwein/Geflügel gibt es in
+  FoodGenius nicht.
+- **Banner „Angebot“ bei den Beilagen**: aktive Angebote im Shop
+
+Die alte Version für `onlineshop.pizza-flitza.de` liegt zum Nachschlagen in
+`src/composables/getData.alt-shop.js`.
 
 Eine Pizza umbenennen, einen Preis ändern oder ein Produkt ein-/ausblenden: das macht man im **Onlineshop**, nicht hier.
 
@@ -63,10 +86,8 @@ npm run dev
 
 Nach dem Speichern einer Datei aktualisiert sich die Vorschau von selbst. Zum Beenden im Terminal `Ctrl + C` drücken.
 
-Hinweis: Der Onlineshop erlaubt Zugriffe nur von der echten Monitor-Adresse. Damit die
-Vorschau am eigenen Rechner trotzdem echte Preise zeigt, läuft sie über einen kleinen
-Umweg (`server.proxy` in `vite.config.js`). Das gilt **nur lokal**, am Monitor ändert
-sich dadurch nichts.
+Hinweis: Die Vorschau liest die Karte aus `public/data/`. Für den neuesten Stand vorher
+`npm run karte` ausführen (holt die Karte direkt aus dem Shop).
 
 ---
 
