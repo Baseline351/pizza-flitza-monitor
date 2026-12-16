@@ -1,314 +1,287 @@
 import axios from "axios";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
-// import { useRouter } from "vue-router";
+
+// Liest die Karte aus public/data/<standort>/menu.json.
+// Die Datei kommt aus dem neuen FoodGenius-Shop und wird einmal am Tag von
+// scripts/fetch-menu.mjs (GitHub-Ablauf "Karte holen") aktualisiert.
+//
+// Zurück kommen dieselben Daten wie früher aus der alten Karte, damit
+// Screen1–3 unverändert bleiben können:
+//   Preise in Cent, Größen-Ids 1 = Mini, 2 = Single, 3 = Jumbo.
+// Die alte Version für onlineshop.pizza-flitza.de liegt in getData.alt-shop.js.
+
+// Symbole, die auf der Karte überhaupt vorkommen (für die Legende)
+export const usedDietFlags = ref([]);
+
+// Gruppen und Belag-Kategorien im Shop (nach Namen, weil die Ids je Standort anders sind)
+const GROUPS = {
+  pizza: ["pizza"],
+  salat: ["salate", "salat"],
+  side_dishes: ["beilagen"],
+  dips: ["dips"],
+  drinks: ["getränke"],
+  baguette: ["baguettes", "baguette"],
+};
+const EXTRAS = {
+  sauce: ["soßen", "saucen"],
+  cheese: ["käse"],
+  meat_fish: ["fisch & fleisch", "fleisch & fisch", "fleisch"],
+  veggies: ["gemüse & obst", "obst & gemüse", "gemüse"],
+  plant_based: ["plant based", "pflanzliche alternative"],
+};
+
+// Zutaten, die nur die Grundlage sind und auf dem Monitor nicht aufgezählt werden
+const BASE_INGREDIENTS = ["teig", "baguettebrot"];
+
+// Allergene aus FoodGenius, die das Fisch-Symbol auslösen
+const FISH_ALLERGENS = ["fisch", "krebstiere", "weichtiere"];
+
+const FIXED_SIZES = { mini: 1, single: 2, jumbo: 3 };
+
+const cents = (euro) => Math.round(Number(euro) * 100);
+const lower = (s) => String(s || "").trim().toLowerCase();
 
 export async function getData() {
-//   const router = useRouter();
   const route = useRoute();
-  const ids = {
-    zeven: {
-      pizza: 18,
-      sauce: 24,
-      meat_fish: 25,
-      veggies: 26,
-      cheese: 27,
-      salat: 1053,
-      side_dishes: 22,
-      dips: 51,
-      drinks: 21,
-      baguette: 19,
-      ingredients: 23,
-    },
-    sittensen: {
-      pizza: 18,
-      sauce: 24,
-      meat_fish: 25,
-      veggies: 26,
-      cheese: 35,
-      salat: 20,
-      side_dishes: 64,
-      dips: 43,
-      drinks: 21,
-      baguette: 19,
-      ingredients: 23,
-    },
-  };
+  const location = route.params.location;
 
-  // Zutaten, die im Shop nicht als eigener Artikel hinterlegt sind.
-  // Namen stammen aus den Produktbeschreibungen im Shop.
-  // Ids pro Standort, da dieselbe Id unterschiedlich belegt sein kann.
-  const missing_ingredients = {
-    zeven: {
-      46: { name: "Tomatensoße", additives: [] },
-      1165: { name: "Kürbis", additives: [] },
-      1171: { name: "Bruschettamix", additives: [] },
-      1195: { name: "BBQ-Soße", additives: [] },
-      1197: { name: "Sucuk", additives: [34] },
-    },
-    sittensen: {
-      20: { name: "Mozzarella", additives: [21] },
-      46: { name: "Tomatensoße", additives: [] },
-      1171: { name: "Kürbis", additives: [] },
-      1185: { name: "Bruschettamix", additives: [] },
-      1196: { name: "BBQ-Soße", additives: [] },
-      1197: { name: "Sucuk", additives: [34] },
-    },
-  };
-
-  // Zusatzstoff-Ids aus dem Shop (Gruppen "Allergene" und "Freiwillig")
-  const additive_ids = {
-    milch: 21,
-    ei: 22,
-    fisch: 23,
-    krebstiere: 25,
-    weichtiere: 27,
-    rind: 34,
-    schwein: 35,
-    gefluegel: 36,
-  };
-
-  // Zutaten, bei denen im Shop die Zusatzstoffe fehlen.
-  // Ohne diese Korrektur würde z.B. Thunfisch als vegetarisch gelten.
-  // Hier nach Namen, da unterschiedliche Ids Sittensen / Zeven.
-  const additive_corrections = {
-    Thunfisch: [additive_ids.fisch],
-    Shrimps: [additive_ids.krebstiere],
-    "Frutti di Mare": [additive_ids.fisch, additive_ids.krebstiere],
-    Sucuk: [additive_ids.rind],
-  };
-
-  const findArticleGroupById = (obj, id) => {
-    if (obj.id === id) {
-      return obj;
-    } else if (obj.articleGroups) {
-      for (let i = 0; i < obj.articleGroups.length; i++) {
-        const match = findArticleGroupById(obj.articleGroups[i], id);
-        if (match) {
-          return match;
-        }
-      }
+  // ------------------------------------------------------------ Größen
+  // Mini/Single/Jumbo behalten ihre alten Ids, alle anderen (Salat, Dip,
+  // 0,33 l, ...) bekommen fortlaufende Ids ab 10.
+  const sizes = [
+    { id: 1, name: "Mini" },
+    { id: 2, name: "Single" },
+    { id: 3, name: "Jumbo" },
+  ];
+  const sizeId = (name) => {
+    const fixed = FIXED_SIZES[lower(name)];
+    if (fixed) return fixed;
+    let size = sizes.find((s) => s.name === name);
+    if (!size) {
+      size = { id: 10 + sizes.length, name };
+      sizes.push(size);
     }
-    return null;
+    return size.id;
   };
 
-  // wie findArticleGroupById, aber über den Namen. Nötig für Gruppen, die
-  // je Standort woanders hängen (Plant Based liegt in Zeven unter Käse,
-  // in Sittensen unter den versteckten Zutaten).
-  const findArticleGroupByName = (obj, name) => {
-    if (obj.name === name) {
-      return obj;
-    } else if (obj.articleGroups) {
-      for (let i = 0; i < obj.articleGroups.length; i++) {
-        const match = findArticleGroupByName(obj.articleGroups[i], name);
-        if (match) {
-          return match;
-        }
-      }
-    }
-    return null;
+  // Preise im alten Format: [{ sizeId, value (Cent) }], sortiert, jede Größe nur einmal.
+  // pizzaOnly: nur Mini/Single/Jumbo (für Beläge, Soßen)
+  const toPrices = (prices, pizzaOnly = false) => {
+    const out = [];
+    (prices || []).forEach((p) => {
+      if (p.price === null || p.price === undefined) return;
+      const id = sizeId(p.size);
+      if (pizzaOnly && id > 3) return;
+      if (!out.find((el) => el.sizeId === id)) out.push({ sizeId: id, value: cents(p.price) });
+    });
+    return out.sort((a, b) => a.sizeId - b.sizeId);
   };
 
-  const getId = (name) => {
-    if (route.params.location === "zeven") {
-      return ids.zeven[name];
-    } else {
-      return ids.sittensen[name];
-    }
-  };
+  // Artikel im alten Format
+  const toArticle = (a, pizzaOnly = false) => ({
+    id: a.id,
+    name: a.name,
+    description: a.description || "",
+    prices: toPrices(a.prices, pizzaOnly),
+    ingredients: (a.ingredients || [])
+      .filter((i) => !BASE_INGREDIENTS.includes(lower(i.name)))
+      .map((i) => ({ articlesId: i.id })),
+    allergens: a.allergens || [],
+    diets: a.diets || [],
+    soldOut: a.soldOut === true,
+    _ingredients: a.ingredients || [],
+  });
 
-  const getMissingIngredients = () => {
-    if (route.params.location === "zeven") {
-      return missing_ingredients.zeven;
-    } else {
-      return missing_ingredients.sittensen;
-    }
-  };
+  const base = import.meta.env.BASE_URL || "/";
+  const response = await axios.get(`${base}data/${location}/menu.json`, {
+    params: { t: Date.now() },
+  });
+  const menu = response.data;
 
-  // Prüft die Wochentag-Verfügbarkeit aus dem Shop (1 = Montag ... 7 = Sonntag)
-  const isAvailableToday = (element) => {
-    const weekday = element.availabilities.find((el) => el.type === "weekday");
-    if (!weekday) {
-      return true;
-    }
-    const today = new Date().getDay();
-    return weekday.value.includes(today === 0 ? "7" : `${today}`);
+  const groupOf = (key) => menu.groups.find((g) => GROUPS[key].includes(lower(g.name)));
+  const articlesOf = (key) => {
+    const group = groupOf(key);
+    return group ? menu.articles.filter((a) => a.groupId === group.id) : [];
   };
-
-  // Der Shop liefert die Preise in beliebiger Reihenfolge und manchmal doppelt.
-  // Auf dem Monitor sollen sie immer Mini, Single, Jumbo stehen und jede Größe
-  // nur einmal. Bei doppelten Größen gilt der erste Preis aus dem Shop.
-  const sort_prices = (prices) => {
-    const sorted = [];
-    [...prices]
-      .sort((a, b) => a.sizeId - b.sizeId)
-      .forEach((element) => {
-        if (!sorted.find((el) => el.sizeId === element.sizeId)) {
-          sorted.push(element);
-        }
-      });
-    return sorted;
+  const extrasOf = (key) => {
+    const extra = menu.extras.find((e) => EXTRAS[key].includes(lower(e.name)));
+    return extra ? extra.items : [];
   };
+  const hasSingle = (item) => item.prices.some((p) => p.sizeId === 2);
+  const notFree = (item) => item.prices.some((p) => p.value > 0);
 
+  // ------------------------------------------------------------ Pizza
   const filteredPizza = ref([]);
-  // Das Kidsmenü steht auf dem Monitor extra neben der Überschrift
   const kidsMenu = ref(null);
-  const filterPizza = () => {
-    const pizza = findArticleGroupById(data.value, getId("pizza"));
-    filteredPizza.value = [];
-    kidsMenu.value = null;
-    pizza.articles.forEach((element) => {
-      if (
-        (element.availabilities.length === 1 &&
-          element.availabilities[0].value === true) ||
-        (element.availabilities.length === 3 &&
-          new Date(element.availabilities[0].value) > new Date() &&
-          new Date(element.availabilities[1].value) < new Date())
-      ) {
-        element.prices = sort_prices(element.prices);
-        if (element.name.includes("Kidsmen")) {
-          kidsMenu.value = element;
-        } else {
-          filteredPizza.value.push(element);
-        }
-      }
-    });
-  };
-
-  // Fleischersatz steht als eigene Spalte neben Fisch & Fleisch.
-  // Nur Artikel mit Pizzapreis, z.B. Falafel gibt es laut Shop nur auf Salat.
-  const filteredPlantBased = ref([]);
-  const filter_plant_based = () => {
-    filteredPlantBased.value = [];
-    const ingredients = findArticleGroupById(data.value, getId("ingredients"));
-    // hier nach Namen da unterschiedliche Ids Sittensen / Zeven
-    const plantBased = findArticleGroupByName(ingredients, "Plant Based");
-    if (!plantBased) {
-      return;
+  articlesOf("pizza").forEach((a) => {
+    if (lower(a.name).includes("kidsmen")) {
+      kidsMenu.value = toArticle(a);
+    } else {
+      filteredPizza.value.push(toArticle(a, true));
     }
-    plantBased.articles.forEach((element) => {
-      if (element.prices.find((el) => el.sizeId === 2)) {
-        filteredPlantBased.value.push(element);
+  });
+  // Screen 2 nimmt den Preis der ersten Pizza als Grundpreis -> Grundpizza nach vorn
+  const grundIndex = filteredPizza.value.findIndex((a) => lower(a.name).includes("grundpizza"));
+  if (grundIndex > 0) filteredPizza.value.unshift(filteredPizza.value.splice(grundIndex, 1)[0]);
+
+  // ------------------------------------------------------------ Beläge (Screen 2)
+  const extraArticles = (key) => extrasOf(key).map((i) => toArticle(i, true));
+
+  // Soßen: ohne "als Grund"-Varianten und ohne kostenlose (Tomatensoße ist Standard)
+  const filteredSauce = ref(
+    extraArticles("sauce")
+      .filter((s) => !lower(s.name).includes(" grund") && !lower(s.name).includes("ohne soße"))
+      .filter(notFree)
+      .map((s) => ({ ...s, name: s.name.replace(/\s+oben drauf/i, "") }))
+  );
+  const filteredPlantBased = ref(extraArticles("plant_based").filter(hasSingle).filter(notFree));
+  const plantNames = filteredPlantBased.value.map((a) => lower(a.name));
+  const filteredMeatFish = ref(extraArticles("meat_fish").filter(hasSingle).filter(notFree));
+  const filteredVeggies = ref(extraArticles("veggies").filter(hasSingle).filter(notFree));
+  // Käse: ohne "wenig Käse" (kostenlos) und ohne das, was schon unter Plant Based steht
+  const filteredCheese = ref(
+    extraArticles("cheese")
+      .filter(hasSingle)
+      .filter(notFree)
+      .filter((c) => !plantNames.includes(lower(c.name)))
+  );
+
+  // Die drei Preisklassen der Beläge ergeben sich aus den Single-Preisen:
+  // die drei häufigsten, aufsteigend. Mini/Jumbo je Klasse = häufigster Wert.
+  const prices_self_arrange = { mini: [], single: [], jumbo: [] };
+  const priceClasses = () => {
+    const toppings = [
+      ...filteredMeatFish.value,
+      ...filteredVeggies.value,
+      ...filteredCheese.value,
+      ...filteredPlantBased.value,
+    ];
+    const price = (item, id) => (item.prices.find((p) => p.sizeId === id) || {}).value;
+    const count = (values) => {
+      const m = new Map();
+      values.filter((v) => v !== undefined).forEach((v) => m.set(v, (m.get(v) || 0) + 1));
+      return [...m.entries()].sort((a, b) => b[1] - a[1]);
+    };
+    const singles = count(toppings.map((t) => price(t, 2)))
+      .slice(0, 3)
+      .map(([v]) => v)
+      .sort((a, b) => a - b);
+    while (singles.length < 3) singles.push(singles[singles.length - 1] || 0);
+    const fmt = (v) => ({ string: ((v || 0) / 100).toFixed(2).replace(".", ","), math: v || 0 });
+    singles.forEach((single) => {
+      const same = toppings.filter((t) => price(t, 2) === single);
+      const mini = (count(same.map((t) => price(t, 1)))[0] || [0])[0];
+      const jumbo = (count(same.map((t) => price(t, 3)))[0] || [0])[0];
+      prices_self_arrange.mini.push(fmt(mini));
+      prices_self_arrange.single.push(fmt(single));
+      prices_self_arrange.jumbo.push(fmt(jumbo));
+    });
+  };
+  priceClasses();
+
+  // ------------------------------------------------------------ Zutatenliste
+  // für die Zutaten bei den Baguettes (Screen 3) und die Symbole
+  const allIngredients = ref([]);
+  const addIngredient = (i) => {
+    if (!allIngredients.value.find((el) => el.id === i.id)) {
+      allIngredients.value.push({
+        id: i.id,
+        name: i.name,
+        prices: toPrices(i.prices),
+        allergens: i.allergens || [],
+        diets: i.diets || [],
+      });
+    }
+  };
+  menu.extras.forEach((e) => e.items.forEach(addIngredient));
+  menu.articles.forEach((a) => (a.ingredients || []).forEach(addIngredient));
+
+  // ------------------------------------------------------------ Screen 3
+  const filteredSalats = ref(articlesOf("salat").map((a) => toArticle(a)));
+  const filteredSideDishes = ref(articlesOf("side_dishes").map((a) => toArticle(a)));
+  const filteredDips = ref(articlesOf("dips").map((a) => toArticle(a)));
+  const filteredDrinks = ref(articlesOf("drinks").map((a) => toArticle(a)));
+
+  const filteredBaguettes = ref([]);
+  const diyBaguette = ref(null);
+  articlesOf("baguette").forEach((a) => {
+    if (lower(a.name).includes("do it yourself")) {
+      diyBaguette.value = toArticle(a);
+    } else {
+      filteredBaguettes.value.push(toArticle(a));
+    }
+  });
+
+  // Zutaten für das Do-it-yourself-Baguette: alles mit Baguette-Preis,
+  // in der Reihenfolge der Belag-Kategorien
+  const diyIngredients = ref([]);
+  if (diyBaguette.value) {
+    const baguetteSize = sizes.find((s) => lower(s.name) === "baguette");
+    const seen = new Set();
+    allIngredients.value.forEach((i) => {
+      const price = baguetteSize && i.prices.find((p) => p.sizeId === baguetteSize.id);
+      if (price && price.value > 0 && !seen.has(lower(i.name))) {
+        seen.add(lower(i.name));
+        diyIngredients.value.push({ name: i.name, value: price.value });
       }
     });
-  };
+  }
 
-  const filteredSauce = ref([]);
-  const filterSauce = () => {
-    const sauce = findArticleGroupById(data.value, getId("sauce"));
-    filteredSauce.value = [];
-    sauce.articles.forEach((element) => {
-      if (
-        !element.name.includes(" Grund") &&
-        !element.name.includes("ohne Soße")
-      ) {
-        filteredSauce.value.push(element);
-        const newName = element.name.replace(" oben drauf", "");
-        filteredSauce.value[filteredSauce.value.length - 1].name = newName;
-      }
+  // ------------------------------------------------------------ Angebote
+  // Aktive Angebote aus FoodGenius (Stand: Abruf am Nachmittag vor Öffnung).
+  // Sie erscheinen als Banner bei den Beilagen.
+  const WEEKDAYS = ["montags", "dienstags", "mittwochs", "donnerstags", "freitags", "samstags", "sonntags"];
+  const offerDays = (offer) => {
+    const raw = [offer.days, ...(offer.targets || []).map((t) => t.weekdays)];
+    const digits = new Set();
+    raw.forEach((d) => {
+      if (Array.isArray(d)) d.forEach((x) => /^[1-7]$/.test(String(x)) && digits.add(Number(x)));
+      else if (typeof d === "string" && /^[1-7]+$/.test(d)) d.split("").forEach((x) => digits.add(Number(x)));
     });
+    return [...digits];
   };
-
-  const filteredMeatFish = ref([]);
-  const filter_meat_fish = () => {
-    const meat_fish = findArticleGroupById(data.value, getId("meat_fish"));
-    filteredMeatFish.value = [];
-    meat_fish.articles.forEach((element) => {
-      if (!element.name.includes(" Grund")) {
-        filteredMeatFish.value.push(element);
-      }
+  const filteredSideDishesToday = ref([]);
+  (menu.offers || []).forEach((offer) => {
+    const target = (offer.targets || []).find((t) => t.articleId);
+    const article = target && menu.articles.find((a) => a.id === target.articleId);
+    const normal = article ? toArticle(article) : null;
+    let value = normal && normal.prices[0] ? normal.prices[0].value : null;
+    const fixed = target && (target.offerPrice ?? (String(offer.benefitKind).toLowerCase().includes("fixed") ? offer.benefitValue : null));
+    if (fixed !== null && fixed !== undefined && !Number.isNaN(Number(fixed))) value = cents(fixed);
+    const days = offerDays(offer);
+    filteredSideDishesToday.value.push({
+      name: offer.title || (normal && normal.name) || "Angebot",
+      description: offer.claim || (normal && normal.description) || "",
+      prices: value !== null ? [{ sizeId: 0, value }] : [],
+      dayLabel: days.length === 1 ? `Nur ${WEEKDAYS[days[0] - 1]}` : "Angebot",
+      groupId: article ? article.groupId : null,
+      articleName: normal ? normal.name : "",
     });
-  };
+  });
 
-  const filteredVeggies = ref([]);
-  const filter_veggies = () => {
-    const veggies = findArticleGroupById(data.value, getId("veggies"));
-    filteredVeggies.value = [];
-    veggies.articles.forEach((element) => {
-      filteredVeggies.value.push(element);
-    });
-  };
-
-  const filteredCheese = ref([]);
-  const filter_cheese = () => {
-    const cheese = findArticleGroupById(data.value, getId("cheese"));
-    filteredCheese.value = [];
-    cheese.articles.forEach((element) => {
-      if (!element.name.includes("veganer Käse statt Gouda")) {
-        filteredCheese.value.push(element);
-      }
-    });
-  };
-
-  const filteredSalats = ref([]);
-  const filter_salats = () => {
-    const salat = findArticleGroupById(data.value, getId("salat"));
-    filteredSalats.value = [];
-    salat.articles.forEach((element) => {
-      filteredSalats.value.push(element);
-    });
-  };
-
-  const filteredSideDishes = ref([]);
-  const filter_side_dishes = () => {
-    const side_dishes = findArticleGroupById(data.value, getId("side_dishes"));
-    filteredSideDishes.value = [];
-    side_dishes.articles.forEach((element) => {
-      // Artikel mit Wochentag (z.B. Flitzastangen) stehen im Banner, nicht in der Liste
-      const weekday = element.availabilities.find(
-        (el) => el.type === "weekday"
-      );
-      if (!weekday) {
-        filteredSideDishes.value.push(element);
-      }
-    });
-  };
-
-  // Beilagen werden auf dem Monitor nach Art getrennt. Der Shop hat dafür
-  // keine Untergruppen, deshalb hier über den Namen.
-  // Die letzte Gruppe ohne Namen sammelt alles ein, was übrig bleibt.
+  // Beilagen nach Art getrennt (der Shop hat dafür keine Untergruppen)
   const side_dish_groups = [
     { name: "Pizzabrötchen", names: ["Pizzabrötchen", "Pizzabrot"] },
     { name: "Fingerfood", names: [] },
   ];
+  const groupedSideDishes = ref([]);
+  const restOffers = [...filteredSideDishesToday.value];
+  const rest = [...filteredSideDishes.value];
+  side_dish_groups.forEach((group, index) => {
+    const isLast = index === side_dish_groups.length - 1;
+    const matches = (name) => !group.names.length || group.names.some((n) => name.includes(n));
+    const articles = rest.filter((a) => matches(a.name));
+    articles.forEach((a) => rest.splice(rest.indexOf(a), 1));
+    // Angebote zum passenden Artikel, alle übrigen landen in der letzten Gruppe
+    const offers = restOffers.filter((o) => isLast || (o.articleName && matches(o.articleName)));
+    offers.forEach((o) => restOffers.splice(restOffers.indexOf(o), 1));
+    if (articles.length || offers.length) {
+      groupedSideDishes.value.push({ name: group.name, articles, offers });
+    }
+  });
 
-  // Beilagen, die es nur an bestimmten Wochentagen gibt (für den Banner)
-  const filteredSideDishesToday = ref([]);
-  const filter_side_dishes_today = () => {
-    const side_dishes = findArticleGroupById(data.value, getId("side_dishes"));
-    filteredSideDishesToday.value = [];
-    side_dishes.articles.forEach((element) => {
-      const weekday = element.availabilities.find(
-        (el) => el.type === "weekday"
-      );
-      if (weekday && isAvailableToday(element)) {
-        filteredSideDishesToday.value.push(element);
-      }
-    });
-  };
-
-  const filteredDips = ref([]);
-  const filter_dips = () => {
-    const dips = findArticleGroupById(data.value, getId("dips"));
-    filteredDips.value = [];
-    dips.articles.forEach((element) => {
-      filteredDips.value.push(element);
-    });
-  };
-
-  const filteredDrinks = ref([]);
-  const filter_drinks = () => {
-    const drinks = findArticleGroupById(data.value, getId("drinks"));
-    filteredDrinks.value = [];
-    drinks.articles.forEach((element) => {
-      filteredDrinks.value.push(element);
-    });
-  };
-
-  // Der Shop liefert die Getränke in einer flachen Liste, hier werden sie
-  // für den Monitor gruppiert. Zuordnung über die Größe, Wasser und Wein
-  // haben dieselbe (0,75 l), deshalb dort zusätzlich über den Namen.
-  // Die letzte Gruppe ohne Größen sammelt alles ein, was übrig bleibt.
+  // Getränke nach Größe gruppiert (Wasser und Wein haben beide 0,75 l, daher zusätzlich Name)
   const drink_groups = [
     { name: "Limo", sizes: ["1 l"] },
     { name: "Dosen", sizes: ["0,33 l"] },
@@ -317,428 +290,86 @@ export async function getData() {
     { name: "Weine", sizes: ["0,75 l"] },
     { name: "Weitere", sizes: [] },
   ];
-
-  const groupedSideDishes = ref([]);
-  const group_side_dishes = () => {
-    groupedSideDishes.value = [];
-    const rest = [...filteredSideDishes.value];
-    const restToday = [...filteredSideDishesToday.value];
-    side_dish_groups.forEach((group) => {
-      const matches = (element) => {
-        if (!group.names.length) {
-          return true;
-        }
-        return group.names.some((el) => element.name.includes(el));
-      };
-      const articles = [];
-      for (let i = rest.length - 1; i >= 0; i--) {
-        if (matches(rest[i])) {
-          articles.unshift(rest[i]);
-          rest.splice(i, 1);
-        }
-      }
-      // das Tagesangebot steht als Banner in seiner eigenen Gruppe
-      const offers = [];
-      for (let i = restToday.length - 1; i >= 0; i--) {
-        if (matches(restToday[i])) {
-          offers.unshift(restToday[i]);
-          restToday.splice(i, 1);
-        }
-      }
-      if (articles.length || offers.length) {
-        groupedSideDishes.value.push({
-          name: group.name,
-          articles: articles,
-          offers: offers,
-        });
-      }
-    });
-  };
-
-  // Die Größe steht schon neben dem Preis, im Namen kann sie weg.
-  // Aus "Cola 0,33L" wird "Cola", "Mineralwasser mit Sprudel" bleibt.
-  const shorten_drink_name = (name) => {
-    return name.replace(/\s*\d+([.,]\d+)?\s*[lL]$/, "").trim();
-  };
-
+  const shorten_drink_name = (name) => name.replace(/\s*\d+([.,]\d+)?\s*[lL]$/, "").trim();
   const groupedDrinks = ref([]);
-  const group_drinks = () => {
-    groupedDrinks.value = [];
-    const rest = [...filteredDrinks.value];
-    drink_groups.forEach((group) => {
-      const articles = [];
-      for (let i = rest.length - 1; i >= 0; i--) {
-        const element = rest[i];
-        const size = data.value.sizes.find(
-          (el) => el.id === element.prices[0].sizeId
-        );
-        const matchesName =
-          group.names &&
-          group.names.some((el) => element.name.includes(el));
-        const matchesSize =
-          group.sizes && size && group.sizes.includes(size.name);
-        // Gruppe ohne Größen und ohne Namen ist die Sammelgruppe
-        const isRest = !group.names && group.sizes && !group.sizes.length;
-        if (matchesName || matchesSize || isRest) {
-          articles.unshift({
-            name: shorten_drink_name(element.name),
-            prices: element.prices,
-          });
-          rest.splice(i, 1);
-        }
+  const restDrinks = filteredDrinks.value.filter((d) => d.prices.length);
+  drink_groups.forEach((group) => {
+    const articles = [];
+    for (let i = restDrinks.length - 1; i >= 0; i--) {
+      const element = restDrinks[i];
+      const size = sizes.find((s) => s.id === element.prices[0].sizeId);
+      const sizeName = size ? lower(size.name) : "";
+      const matchesName = group.names && group.names.some((n) => element.name.includes(n));
+      const matchesSize = group.sizes && group.sizes.some((s) => lower(s) === sizeName);
+      const isRest = !group.names && group.sizes && !group.sizes.length;
+      if (matchesName || matchesSize || isRest) {
+        articles.unshift({ name: shorten_drink_name(element.name), prices: element.prices });
+        restDrinks.splice(i, 1);
       }
-      if (articles.length) {
-        // Haben alle dieselbe Größe, steht sie einmal an der Überschrift
-        // statt in jeder Zeile. Das spart Platz und liest sich ruhiger.
-        const sizeIds = articles.map((el) => el.prices[0].sizeId);
-        const sameSize = sizeIds.every((el) => el === sizeIds[0]);
-        const size = data.value.sizes.find((el) => el.id === sizeIds[0]);
-        // geschütztes Leerzeichen, damit "0,33 l" nicht getrennt wird
-        const sizeName = size ? size.name.replace(" ", "\u00a0") : "";
-        groupedDrinks.value.push({
-          name: sameSize && size ? `${group.name} ${sizeName}` : group.name,
-          size: sameSize && size ? size.name : "",
-          articles: articles,
-        });
-      }
-    });
-  };
-
-  const filteredBaguettes = ref([]);
-  // Das "Do It Yourself Baguette" steht auf dem Monitor extra neben den Baguettes
-  const diyBaguette = ref(null);
-  const filter_baguettes = () => {
-    const baguette = findArticleGroupById(data.value, getId("baguette"));
-    filteredBaguettes.value = [];
-    diyBaguette.value = null;
-    baguette.articles.forEach((element) => {
-      if (element.name.includes("Do It Yourself")) {
-        diyBaguette.value = element;
-      } else {
-        filteredBaguettes.value.push(element);
-      }
-    });
-  };
-
-  // Zutaten, die man beim "Do It Yourself Baguette" dazuwählen kann
-  const diyIngredients = ref([]);
-  const collect_diy_ingredients = () => {
-    diyIngredients.value = [];
-    if (!diyBaguette.value) {
-      return;
     }
-    // hier nach Namen da unterschiedliche Ids Sittensen / Zeven
-    const group = data.value.articleDependencyAttributeGroups.find(
-      (el) => el.name === "2 Auswahlen"
-    );
-    if (!group) {
-      return;
-    }
-    const dependency = diyBaguette.value.articleDependencyGroups.find(
-      (el) => el.articleDependencyAttributeGroupId === group.id
-    );
-    if (!dependency) {
-      return;
-    }
-    const size = data.value.sizes.find((el) => el.name === "Baguette");
-    dependency.partitions.forEach((partition) => {
-      partition.articleIds.forEach((id) => {
-        const ingredient = allIngredients.value.find((el) => el.id === id);
-        const price =
-          ingredient &&
-          ingredient.prices.find((el) => el.sizeId === (size && size.id));
-        if (price) {
-          diyIngredients.value.push({
-            name: ingredient.name,
-            value: price.value,
-          });
-        }
+    if (articles.length) {
+      const sizeIds = articles.map((a) => a.prices[0].sizeId);
+      const sameSize = sizeIds.every((id) => id === sizeIds[0]);
+      const size = sizes.find((s) => s.id === sizeIds[0]);
+      const sizeName = size ? size.name.replace(" ", " ") : "";
+      groupedDrinks.value.push({
+        name: sameSize && size ? `${group.name} ${sizeName}` : group.name,
+        size: sameSize && size ? size.name : "",
+        articles,
       });
-    });
-  };
+    }
+  });
 
-  const allIngredients = ref([]);
-  const collect_ingredients = () => {
-    const ingredients = findArticleGroupById(data.value, getId("ingredients"));
-    allIngredients.value = [];
-    // rekursiv, da es Untergruppen in Untergruppen gibt (z.B. Käse > Plant Based)
-    const collect_group = (group) => {
-      if (group.articles) {
-        group.articles.forEach((article) => {
-          allIngredients.value.push(article);
-        });
-      }
-      if (group.articleGroups) {
-        group.articleGroups.forEach((subGroup) => {
-          collect_group(subGroup);
-        });
-      }
-    };
-    collect_group(ingredients);
-    // Zutaten ergänzen, die im Shop nicht als Artikel hinterlegt sind
-    const missing = getMissingIngredients();
-    Object.keys(missing).forEach((id) => {
-      if (!allIngredients.value.find((el) => el.id === Number(id))) {
-        allIngredients.value.push({
-          id: Number(id),
-          name: missing[id].name,
-          additives: missing[id].additives,
-          prices: [],
-        });
-      }
-    });
-  };
-
-  // Symbole für die Legende aus den Zusatzstoffen der Zutaten ableiten.
-  // Ist eine Zutat unbekannt, wird bewusst kein vegan/vegetarisch angezeigt.
+  // ------------------------------------------------------------ Symbole
+  // Aus FoodGenius: Diäten (vegan, vegetarisch) und Allergene (Fisch, Krebstiere,
+  // Weichtiere) am Artikel oder an allen Zutaten. Fehlt die Angabe, gibt es kein Symbol.
+  // Rind/Schwein/Geflügel gibt es in FoodGenius nicht als Allergen -> kommen nicht vor.
   const getDietFlags = (article) => {
     const flags = [];
-    const additives = [];
-    let complete = true;
-    if (!article.ingredients || !article.ingredients.length) {
-      return flags;
-    }
-    article.ingredients.forEach((element) => {
-      const ingredient = allIngredients.value.find(
-        (el) => el.id === element.articlesId
-      );
-      if (!ingredient) {
-        complete = false;
-        return;
-      }
-      const correction = additive_corrections[ingredient.name.trim()];
-      if (correction) {
-        correction.forEach((el) => additives.push(el));
-      }
-      ingredient.additives.forEach((el) => additives.push(el));
-    });
-    if (additives.includes(additive_ids.rind)) {
-      flags.push("rind");
-    }
-    if (additives.includes(additive_ids.schwein)) {
-      flags.push("schwein");
-    }
-    if (additives.includes(additive_ids.gefluegel)) {
-      flags.push("gefluegel");
-    }
-    if (
-      additives.includes(additive_ids.fisch) ||
-      additives.includes(additive_ids.krebstiere) ||
-      additives.includes(additive_ids.weichtiere)
-    ) {
-      flags.push("fisch");
-    }
-    if (flags.length || !complete) {
-      return flags;
-    }
-    if (
-      additives.includes(additive_ids.milch) ||
-      additives.includes(additive_ids.ei)
-    ) {
-      flags.push("vegetarisch");
-    } else {
+    const own = (article.diets || []).map(lower);
+    const allergens = (article.allergens || []).map(lower);
+    const parts = (article._ingredients || []).filter(
+      (i) => !BASE_INGREDIENTS.includes(lower(i.name))
+    );
+    parts.forEach((i) => (i.allergens || []).forEach((a) => allergens.push(lower(a))));
+    if (allergens.some((a) => FISH_ALLERGENS.some((f) => a.includes(f)))) flags.push("fisch");
+    const allHave = (diet) =>
+      parts.length > 0 && parts.every((i) => (i.diets || []).map(lower).includes(diet));
+    if (own.includes("vegan") || (!own.length && allHave("vegan"))) {
       flags.push("vegan");
+    } else if (own.includes("vegetarisch") || (!own.length && allHave("vegetarisch"))) {
+      flags.push("vegetarisch");
     }
+    flags.forEach((f) => {
+      if (!usedDietFlags.value.includes(f)) usedDietFlags.value.push(f);
+    });
     return flags;
   };
 
-  const data = ref({});
-  // später dyn ermitteln ?
-  let prices_self_arrange = {
-    mini: [
-      {
-        string: "1,20",
-        math: 120,
-      },
-      {
-        string: "2,10",
-        math: 210,
-      },
-      {
-        string: "2,60",
-        math: 260,
-      },
-    ],
-    single: [
-      {
-        string: "2,10",
-        math: 210,
-      },
-      {
-        string: "2,50",
-        math: 250,
-      },
-      {
-        string: "3,40",
-        math: 340,
-      },
-    ],
-    jumbo: [
-      {
-        string: "2,50",
-        math: 250,
-      },
-      {
-        string: "3,40",
-        math: 340,
-      },
-      {
-        string: "4,90",
-        math: 490,
-      },
-    ],
+  return {
+    pizzen: filteredPizza,
+    kidsMenu,
+    saucen: filteredSauce,
+    prices: prices_self_arrange,
+    meatFish: filteredMeatFish,
+    veggies: filteredVeggies,
+    cheese: filteredCheese,
+    plantBased: filteredPlantBased,
+    salats: filteredSalats,
+    sideDishes: filteredSideDishes,
+    sideDishGroups: groupedSideDishes,
+    dips: filteredDips,
+    drinks: filteredDrinks,
+    drinkGroups: groupedDrinks,
+    sizes,
+    baguettes: filteredBaguettes,
+    diyBaguette,
+    diyIngredients,
+    sideDishesToday: filteredSideDishesToday,
+    ingredients: allIngredients,
+    getDietFlags,
+    store: menu.store,
+    fetchedAt: menu.fetchedAt,
+    route,
   };
-
-  // PK1, PK2 und PK3 sind die drei Preisklassen der Beläge. Jede Klasse
-  // enthält ihren eigenen Preis für Mini, Single und Jumbo.
-  // Auf dem Monitor steht je Größe eine Spalte mit den drei Klassen
-  // untereinander, deshalb wird hier über Kreuz eingelesen: aus jeder
-  // Klasse der Preis für diese eine Größe. Zugriff über die sizeId,
-  // damit die Reihenfolge im Shop egal ist.
-  const set_prices_self_arrange = (obj) => {
-    try {
-      const fill = (list, sizeId) => {
-        [obj.PK1, obj.PK2, obj.PK3].forEach((priceClass, index) => {
-          const price = priceClass.find((el) => el.sizeId === sizeId);
-          list[index].string = (price.value / 100).toFixed(2).replace(".", ",");
-          list[index].math = price.value;
-        });
-      };
-      fill(prices_self_arrange.mini, 1);
-      fill(prices_self_arrange.single, 2);
-      fill(prices_self_arrange.jumbo, 3);
-    } catch (error) {
-      console.log('Versteckte PK Preise nicht korrekt eingepflegt');
-    }
-}
-
-
-  //   if (!window.apiurl || !window.apiurl.length) {
-  //     router.push({ path: "/" });
-  //   } else {
-
-/*
-  const temp = {"additiveGroups":[{"id":1,"name":"Zusatzstoffe","additives":[{"id":1,"name":"mit Farbstoff"},{"id":2,"name":"mit Konservierungsstoff"},{"id":3,"name":"mit Nitritpökelsalz"},{"id":4,"name":"mit Nitrat"},{"id":5,"name":"mit Antioxidationsmittel"},{"id":6,"name":"enthält gentechnisch veränderte Organismen (GVO)"},{"id":7,"name":"mit Geschmacksverstärker"},{"id":8,"name":"geschwefelt"},{"id":9,"name":"geschwärzt"},{"id":10,"name":"gewachst"},{"id":11,"name":"mit Phosphat"},{"id":12,"name":"mit Süßungsmittel(n)"},{"id":13,"name":"mit einer Zuckerart"},{"id":14,"name":"enthält eine Phenylalaninquelle"},{"id":15,"name":"kann bei übermäßigem Verzehr abführend wirken"},{"id":16,"name":"chininhaltig"},{"id":17,"name":"coffeinhaltig"},{"id":18,"name":"bestrahlt"},{"id":19,"name":"enthält Emulgator"},{"id":47,"name":"mit Taurin"}]},{"id":2,"name":"Allergene","additives":[{"id":20,"name":"Glutenhaltiges Getreide oder Erzeugnis (Weizen)"},{"id":21,"name":"Milch und Milcherzeugnis (inkl. Laktose)"},{"id":22,"name":"Eier und Eierzeugnisse"},{"id":23,"name":"Fisch und Fischerzeugnisse"},{"id":24,"name":"Erdnüsse und Erdnusserzeugnisse"},{"id":25,"name":"Krebstiere und Krebstiererzeugnisse"},{"id":26,"name":"Lupinen und Erzeugnisse aus Lupinen"},{"id":27,"name":"Weichtiere und Erzeugnisse aus Weichtieren"},{"id":28,"name":"Soja und Sojaerzeugnisse"},{"id":29,"name":"Schalenfrüchte und Erzeugnisse daraus"},{"id":30,"name":"Sellerie und Sellerieerzeugnisse"},{"id":31,"name":"Senf und Senferzeugnisse"},{"id":32,"name":"Sesamsamen und Erzeugnisse daraus"},{"id":33,"name":"Schwefeldioxid und Sulfite"},{"id":43,"name":"aus Leinsaat, Sesam, Sonneblumen- und Kürbiskernen"},{"id":49,"name":"Glutenhaltiges Getreide oder Erzeugnis (Roggen)"},{"id":50,"name":"Glutenhaltiges Getreide oder Erzeugnis (Gerste)"},{"id":51,"name":"Glutenhaltiges Getreide oder Erzeugnis (Hafer)"},{"id":52,"name":"Glutenhaltiges Getreide/Erzeugnisse (Weizen/Hafer)"}]},{"id":3,"name":"Freiwillig","additives":[{"id":34,"name":"Rindfleisch"},{"id":35,"name":"Schweinefleisch"},{"id":36,"name":"Geflügel"}]},{"id":4,"name":"Hinweis","additives":[{"id":37,"name":"Abgabe ab 16 Jahren"},{"id":48,"name":"Aufbewahrung: Kühl und trocken lagern."}]}],"articleDependencyAttributeGroups":[{"id":1,"mustAdd":true,"forFree":true,"name":"erforderliche Auswahl","amount":1},{"id":2,"mustAdd":false,"forFree":false,"name":"zusätzliche Auswahl","amount":8},{"id":3,"mustAdd":false,"forFree":true,"name":"Gratisauswahl Getränk","amount":1},{"id":4,"mustAdd":false,"forFree":false,"name":"einmalig zusätzliche Auswahl","amount":1},{"id":5,"mustAdd":true,"forFree":false,"name":"Verpackung erforderlich","amount":1}],"articleGroups":[{"sortIndex":-5,"name":"Pizza","description":"","semanticUrl":"Pizza","articleGroups":[],"articles":[{"sortIndex":-3,"semanticUrl":"Grundpizza","jumpToDependencies":false,"name":"Grundpizza","articleNumber":"0","description":"Tomatensoße und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":7,"ingredients":[{"articlesId":5},{"articlesId":83},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":850},{"sizeId":2,"priceGroupId":1,"value":1050},{"sizeId":3,"priceGroupId":1,"value":1350}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":-2,"semanticUrl":"Halloween","jumpToDependencies":false,"name":"Halloween","articleNumber":"0","description":"Kürbis, Mais, Zwiebeln und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1172,"ingredients":[{"articlesId":5},{"articlesId":1171},{"articlesId":17},{"articlesId":46},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"dateBegin","value":1634421600000},{"type":"dateEnd","value":1636066800000},{"type":"weekday","value":"1234567"}],"visibilities":[{"type":"dateBegin","value":1634421600000},{"type":"dateEnd","value":1636066800000},{"type":"weekday","value":"1234567"}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"icons":[""],"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[53,1163]}]}]},{"sortIndex":-2,"semanticUrl":"BruschettaPizza","jumpToDependencies":false,"name":"Bruschetta-Pizza","articleNumber":"0","description":"Tomatensoße, Bruschettamix (klein gewürfelt) und Ruccola","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1184,"ingredients":[{"articlesId":1185},{"articlesId":32},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1090},{"sizeId":2,"priceGroupId":1,"value":1410},{"sizeId":3,"priceGroupId":1,"value":1810}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[45,51]},{"name":"Käse","articleIds":[5,41,26,1166,1164]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]}]}]},{"sortIndex":-2,"semanticUrl":"Salami","jumpToDependencies":false,"name":"Salami","articleNumber":"0","description":"Tomatensoße, Salami und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1189,"ingredients":[{"articlesId":5},{"articlesId":8},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1040},{"sizeId":2,"priceGroupId":1,"value":1340},{"sizeId":3,"priceGroupId":1,"value":1720}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]}]}]},{"sortIndex":-2,"semanticUrl":"Schinken","jumpToDependencies":false,"name":"Schinken","articleNumber":"0","description":"Tomatensoße, Schinken und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1190,"ingredients":[{"articlesId":5},{"articlesId":3},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1090},{"sizeId":2,"priceGroupId":1,"value":1410},{"sizeId":1,"priceGroupId":1,"value":1040},{"sizeId":2,"priceGroupId":1,"value":1340},{"sizeId":3,"priceGroupId":1,"value":1720}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]}]}]},{"sortIndex":1,"semanticUrl":"PizzaFlitza","jumpToDependencies":false,"name":"Pizza Flitza","articleNumber":"0","description":"Tomatensoße, Schinken, Champignons, Broccoli und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":70,"ingredients":[{"articlesId":15},{"articlesId":13},{"articlesId":5},{"articlesId":83},{"articlesId":3},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1360},{"sizeId":2,"priceGroupId":1,"value":1820},{"sizeId":3,"priceGroupId":1,"value":2370}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]}]}]},{"sortIndex":1,"semanticUrl":"EMSingle","jumpToDependencies":false,"name":"EM Single","articleNumber":"0","description":"Salami, Mais, Zwiebeln, Peperoni und Gouda","description2":"!Nur während der EM-Zeit!","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1159,"ingredients":[{"articlesId":5},{"articlesId":17},{"articlesId":23},{"articlesId":8},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"dateBegin","value":1623708000000},{"type":"dateEnd","value":1626040800000},{"type":"weekday","value":"1234567"}],"visibilities":[{"type":"dateBegin","value":1623708000000},{"type":"dateEnd","value":1626040800000},{"type":"weekday","value":"1234567"}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"icons":[""],"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":1,"semanticUrl":"EMSingleVeggie","jumpToDependencies":false,"name":"EM Single Veggie","articleNumber":"0","description":"Mais, Zwiebeln, Tomaten, Ruccola und Gouda","description2":"!Nur während der EM-Zeit!","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1160,"ingredients":[{"articlesId":5},{"articlesId":17},{"articlesId":32},{"articlesId":16},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"dateBegin","value":1623708000000},{"type":"dateEnd","value":1626040800000},{"type":"weekday","value":"1234567"}],"visibilities":[{"type":"dateBegin","value":1623708000000},{"type":"dateEnd","value":1626040800000},{"type":"weekday","value":"1234567"}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"icons":[""],"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":4,"sortIndex":100,"partitions":[{"name":"Auswahl","articleIds":[1163]}]}]},{"sortIndex":1,"semanticUrl":"FerienPizza","jumpToDependencies":false,"name":"Ferien-Pizza","articleNumber":"0","description":"Knoblauchtomatensoße, Mais, Zwiebeln, Cherrytomaten, Hühnerbruststreifen und Gouda","description2":"! NUR IN DEN SOMMERFERIEN!","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1168,"ingredients":[{"articlesId":1149},{"articlesId":5},{"articlesId":9},{"articlesId":45},{"articlesId":17},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":1200}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"dateBegin","value":1626904800000},{"type":"weekday","value":"1234567"}],"visibilities":[{"type":"dateBegin","value":1626904800000},{"type":"dateEnd","value":1630533600000},{"type":"weekday","value":"1234567"}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"icons":[""],"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":1,"semanticUrl":"FerienPizzaVeggie","jumpToDependencies":false,"name":"Ferien-Pizza Veggie","articleNumber":"0","description":"Knoblauchtomatensoße, Mais, Zwiebeln, Cherrytomaten, Ruccola und Gouda","description2":"! NUR IN DEN SOMMERFERIEN!","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1169,"ingredients":[{"articlesId":1149},{"articlesId":5},{"articlesId":45},{"articlesId":17},{"articlesId":32},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"dateBegin","value":1626904800000},{"type":"weekday","value":"1234567"}],"visibilities":[{"type":"dateBegin","value":1626904800000},{"type":"dateEnd","value":1630533600000},{"type":"weekday","value":"1234567"}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"icons":[""],"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[1163]}]}]},{"sortIndex":2,"semanticUrl":"Hawaii","jumpToDependencies":false,"name":"Hawaii","articleNumber":"0","description":"Tomatensoße, Schinken, Ananas und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":71,"ingredients":[{"articlesId":4},{"articlesId":5},{"articlesId":83},{"articlesId":3},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1200},{"sizeId":3,"priceGroupId":1,"value":2050},{"sizeId":2,"priceGroupId":1,"value":1580}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":2,"semanticUrl":"FlitzaVeggie","jumpToDependencies":false,"name":"Flitza Veggie","articleNumber":"0","description":"Tomatensoße, Zwiebeln, Paprika, Broccoli, Gouda und Champignons","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1187,"ingredients":[{"articlesId":15},{"articlesId":13},{"articlesId":5},{"articlesId":28},{"articlesId":83},{"articlesId":46},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1460},{"sizeId":2,"priceGroupId":1,"value":1950},{"sizeId":3,"priceGroupId":1,"value":2580},{"sizeId":1,"priceGroupId":1,"value":1380},{"sizeId":2,"priceGroupId":1,"value":1850},{"sizeId":3,"priceGroupId":1,"value":2440}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":2,"semanticUrl":"Funghi","jumpToDependencies":false,"name":"Funghi","articleNumber":"0","description":"Tomatensoße, Gouda und Champignons","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1188,"ingredients":[{"articlesId":13},{"articlesId":5},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":970},{"sizeId":2,"priceGroupId":1,"value":1240},{"sizeId":3,"priceGroupId":1,"value":1610}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":3,"semanticUrl":"Country","jumpToDependencies":false,"name":"Country","articleNumber":"0","description":"Tomatensoße, Salami, Mais, Paprika und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":72,"ingredients":[{"articlesId":5},{"articlesId":17},{"articlesId":28},{"articlesId":83},{"articlesId":8},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1360},{"sizeId":2,"priceGroupId":1,"value":1820},{"sizeId":3,"priceGroupId":1,"value":2370}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":4,"semanticUrl":"CaeptnThunfisch","jumpToDependencies":false,"name":"Käpt'n Thunfisch","articleNumber":"0","description":"Tomatensoße, Thunfisch, Zwiebeln und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":73,"ingredients":[{"articlesId":5},{"articlesId":83},{"articlesId":11},{"articlesId":46},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1250},{"sizeId":2,"priceGroupId":1,"value":1650},{"sizeId":3,"priceGroupId":1,"value":2130}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":4,"semanticUrl":"Margarita","jumpToDependencies":false,"name":"Margarita","articleNumber":"0","description":"Knoblauchtomatensoße, Tomaten und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":74,"ingredients":[{"articlesId":5},{"articlesId":45},{"articlesId":83},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":970},{"sizeId":2,"priceGroupId":1,"value":1240},{"sizeId":3,"priceGroupId":1,"value":1610}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":6,"semanticUrl":"ChilliePepper","jumpToDependencies":false,"name":"Chillie Pepper","articleNumber":"0","description":"Tomatensoße, Zwiebeln, Jalapeños, Pfeffersalami, Scharfe Soße und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":75,"ingredients":[{"articlesId":5},{"articlesId":29},{"articlesId":36},{"articlesId":83},{"articlesId":53},{"articlesId":46},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1520},{"sizeId":2,"priceGroupId":1,"value":2060},{"sizeId":3,"priceGroupId":1,"value":2690}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":9,"semanticUrl":"FitFun","jumpToDependencies":false,"name":"Fit & Fun","articleNumber":"0","description":"Tomatensoße, Putenbrust, Tomaten, Gurken und Mozzarella","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":78,"ingredients":[{"articlesId":30},{"articlesId":20},{"articlesId":83},{"articlesId":34},{"articlesId":16},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1410},{"sizeId":2,"priceGroupId":1,"value":1890},{"sizeId":3,"priceGroupId":1,"value":2460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,41,26,42]}]}]},{"sortIndex":10,"semanticUrl":"FruttidiMare","jumpToDependencies":false,"name":"Frutti di Mare","articleNumber":"0","description":"Tomatensoße, Meeresfrüchte, Zwiebeln und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":79,"ingredients":[{"articlesId":39},{"articlesId":5},{"articlesId":45},{"articlesId":83},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1250},{"sizeId":2,"priceGroupId":1,"value":1650},{"sizeId":3,"priceGroupId":1,"value":2130}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":11,"semanticUrl":"Gorgonzola","jumpToDependencies":false,"name":"Gorgonzola","articleNumber":"0","description":"Knoblauchtomatensoße, Spinat und Gorgonzola","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":80,"ingredients":[{"articlesId":27},{"articlesId":45},{"articlesId":83},{"articlesId":18}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1250},{"sizeId":2,"priceGroupId":1,"value":1650},{"sizeId":3,"priceGroupId":1,"value":2130}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,41,26,42]}]}]},{"sortIndex":12,"semanticUrl":"Greenhorn","jumpToDependencies":false,"name":"Greenhorn","articleNumber":"0","description":"Knoblauchtomatensoße, Oliven, Spinat, Zwiebeln und Hirtenkäse","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":81,"ingredients":[{"articlesId":26},{"articlesId":45},{"articlesId":24},{"articlesId":83},{"articlesId":18},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1570},{"sizeId":2,"priceGroupId":1,"value":2120},{"sizeId":3,"priceGroupId":1,"value":2780}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":13,"semanticUrl":"PizzaForza","jumpToDependencies":false,"name":"Pizza Forza","articleNumber":"0","description":"Tomatensoße, Tomaten, Pesto und Mozzarella","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":82,"ingredients":[{"articlesId":20},{"articlesId":51},{"articlesId":83},{"articlesId":16},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1520},{"sizeId":2,"priceGroupId":1,"value":2060},{"sizeId":3,"priceGroupId":1,"value":2660}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,41,26,42]}]}]},{"sortIndex":14,"semanticUrl":"ChickenCurry","jumpToDependencies":false,"name":"Chicken Curry","articleNumber":"0","description":"Currysoße, Ananas, Hühnerbruststreifen und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":88,"ingredients":[{"articlesId":4},{"articlesId":48},{"articlesId":5},{"articlesId":9},{"articlesId":83}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1410},{"sizeId":2,"priceGroupId":1,"value":1890},{"sizeId":3,"priceGroupId":1,"value":2460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":15,"semanticUrl":"Gyros","jumpToDependencies":false,"name":"Gyros","articleNumber":"0","description":"Tomatensoße, Gyros, Zwiebeln, Zaziki und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":89,"ingredients":[{"articlesId":5},{"articlesId":35},{"articlesId":83},{"articlesId":46},{"articlesId":64},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1410},{"sizeId":2,"priceGroupId":1,"value":1890},{"sizeId":3,"priceGroupId":1,"value":2460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":16,"semanticUrl":"TacoBeef","jumpToDependencies":false,"name":"Taco Beef","articleNumber":"0","description":"Tomatensoße, Hackfleisch, Zwiebeln, Bacon und Gouda","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":90,"ingredients":[{"articlesId":10},{"articlesId":5},{"articlesId":33},{"articlesId":83},{"articlesId":46},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1480},{"sizeId":2,"priceGroupId":1,"value":1990},{"sizeId":3,"priceGroupId":1,"value":2570}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]}]}]},{"sortIndex":17,"semanticUrl":"Fruehling","jumpToDependencies":false,"name":"Frühling","articleNumber":"0","description":"Tomatensoße, Schinken, Spargel, Gouda und Sauce Hollondaise","additives":[],"allowPartitions":[1,2,3],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":91,"ingredients":[{"articlesId":5},{"articlesId":49},{"articlesId":83},{"articlesId":3},{"articlesId":14},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":1430},{"sizeId":2,"priceGroupId":1,"value":1920},{"sizeId":3,"priceGroupId":1,"value":2480}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Soßen","articleIds":[48,1150,47,49,45,50,51,53,46,1157,64]},{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Gewürze","articleIds":[85,1181,1183,86,87,84,83]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]},{"sortIndex":17,"semanticUrl":"Kidsmenue","jumpToDependencies":true,"name":"Kidsmenü","articleNumber":"0","description":"20er mit einem Gratisbelag nach Wahl","additives":[],"allowPartitions":[1],"parentArticleGroupId":18,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1151,"ingredients":[{"articlesId":5},{"articlesId":46}],"menuArticle":false,"prices":[{"sizeId":14,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":3,"sortIndex":100,"partitions":[{"name":"Auswahl","articleIds":[58,59]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Fleisch","articleIds":[10,39,35,33,9,36,34,8,3,38,11]},{"name":"Obst & Gemüse","articleIds":[4,31,15,13,1149,30,29,25,17,24,28,23,32,14,18,16,12]},{"name":"Käse","articleIds":[22,1165,27,41,26,1166,1164,1163,42]}]}]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":18},{"sortIndex":-4,"name":"Baguettes","description":"","semanticUrl":"Baguettes","articleGroups":[],"articles":[{"sortIndex":-4,"semanticUrl":"BaguetteBruschetta","jumpToDependencies":true,"name":"Baguette Bruschetta","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1186,"ingredients":[{"articlesId":1185},{"articlesId":32}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Käse","articleIds":[5,41,26,1166,1164]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":0,"semanticUrl":"BaguetteGyros","jumpToDependencies":true,"name":"Baguette Gyros","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":135,"ingredients":[{"articlesId":149},{"articlesId":5},{"articlesId":30},{"articlesId":35},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":1,"semanticUrl":"BaguetteFlitza","jumpToDependencies":true,"name":"Baguette Flitza","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":136,"ingredients":[{"articlesId":149},{"articlesId":15},{"articlesId":5},{"articlesId":3},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":2,"semanticUrl":"BaguettePutenbrust","jumpToDependencies":true,"name":"Baguette Putenbrust","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":137,"ingredients":[{"articlesId":149},{"articlesId":5},{"articlesId":30},{"articlesId":34},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":3,"semanticUrl":"BaguetteForza","jumpToDependencies":true,"name":"Baguette Forza","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":138,"ingredients":[{"articlesId":20},{"articlesId":51},{"articlesId":32},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":4,"semanticUrl":"BaguetteHawaii","jumpToDependencies":true,"name":"Baguette Hawaii","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":139,"ingredients":[{"articlesId":4},{"articlesId":149},{"articlesId":5},{"articlesId":3},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":5,"semanticUrl":"BaguetteThunfisch","jumpToDependencies":true,"name":"Baguette Thunfisch","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":140,"ingredients":[{"articlesId":149},{"articlesId":5},{"articlesId":30},{"articlesId":11},{"articlesId":16},{"articlesId":12}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":6,"semanticUrl":"BaguetteSalami","jumpToDependencies":true,"name":"Baguette Salami","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":141,"ingredients":[{"articlesId":149},{"articlesId":5},{"articlesId":30},{"articlesId":8},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":7,"semanticUrl":"BaguetteSchinken","jumpToDependencies":true,"name":"Baguette Schinken","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":142,"ingredients":[{"articlesId":149},{"articlesId":5},{"articlesId":30},{"articlesId":3},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1000}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]},{"sortIndex":8,"semanticUrl":"BaguetteGrilledChicken","jumpToDependencies":true,"name":"Baguette Grilled Chicken","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":19,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":143,"ingredients":[{"articlesId":149},{"articlesId":5},{"articlesId":30},{"articlesId":9},{"articlesId":16}],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":1050}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dips","articleIds":[69,66,101,67]}]}]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":19},{"sortIndex":-4,"name":"Salat","description":"","semanticUrl":"Salat","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"SalatBasis","jumpToDependencies":true,"name":"Salat Basis","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":92,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":650}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":1,"semanticUrl":"SalatmitKaeseundSchinken","jumpToDependencies":true,"name":"Salat mit Käse und Schinken","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":93,"ingredients":[{"articlesId":5},{"articlesId":3}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":790}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":2,"semanticUrl":"SalatmitShrimps","jumpToDependencies":true,"name":"Salat mit Shrimps","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":94,"ingredients":[{"articlesId":38}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":3,"semanticUrl":"SalatmitSchinkenundEi","jumpToDependencies":true,"name":"Salat mit Schinken und Ei","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":95,"ingredients":[{"articlesId":22},{"articlesId":3}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":790}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":4,"semanticUrl":"SalatmitEi","jumpToDependencies":true,"name":"Salat mit Ei","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":96,"ingredients":[{"articlesId":22}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":5,"semanticUrl":"SalatmitSchinkenundHirtenkaese","jumpToDependencies":true,"name":"Salat mit Schinken und Hirtenkäse","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":97,"ingredients":[{"articlesId":26},{"articlesId":3}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":790}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":5,"semanticUrl":"SalatmitThunfisch","jumpToDependencies":false,"name":"Salat mit Thunfisch","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1158,"ingredients":[{"articlesId":11}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":790}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":6,"semanticUrl":"SalatmitHirtenkaese","jumpToDependencies":true,"name":"Salat mit Hirtenkäse","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":98,"ingredients":[{"articlesId":26}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":7,"semanticUrl":"SalatmitGouda","jumpToDependencies":true,"name":"Salat mit Gouda","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":123,"ingredients":[{"articlesId":5}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]},{"sortIndex":8,"semanticUrl":"SalatmitSchinken","jumpToDependencies":true,"name":"Salat mit Schinken","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":20,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":124,"ingredients":[{"articlesId":3}],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":2,"sortIndex":900,"partitions":[{"name":"Auswahl","articleIds":[38,3,11,22,26,13]}]},{"articleDependencyAttributeGroupId":1,"sortIndex":100,"partitions":[{"name":"Dressings","articleIds":[147,144,146,126,145]}]}]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":20},{"sortIndex":-3,"name":"Zutaten","description":"","semanticUrl":"Zutaten","articleGroups":[{"parentId":23,"sortIndex":0,"name":"Soßen","description":"","semanticUrl":"Soen","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"Knoblauchsosse","jumpToDependencies":false,"name":"Knoblauchtomatensoße","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":45,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":30},{"sizeId":2,"priceGroupId":1,"value":50},{"sizeId":3,"priceGroupId":1,"value":70}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":2,"semanticUrl":"HollandaisealsGrund","jumpToDependencies":false,"name":"Hollandaise als Grund","articleNumber":"0","additives":[2,22,30],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":47,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":210},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":3,"semanticUrl":"CurrysossealsGrund","jumpToDependencies":false,"name":"Currysoße als Grund","articleNumber":"0","additives":[31],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":48,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":150},{"sizeId":2,"priceGroupId":1,"value":180},{"sizeId":3,"priceGroupId":1,"value":250}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":4,"semanticUrl":"Hollandaiseobendrauf","jumpToDependencies":false,"name":"Hollandaise oben drauf","articleNumber":"0","additives":[21,22,30],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":49,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":210},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":4,"semanticUrl":"Currysosseobendrauf","jumpToDependencies":false,"name":"Currysoße oben drauf","articleNumber":"0","additives":[31],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1150,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":150},{"sizeId":2,"priceGroupId":1,"value":180},{"sizeId":3,"priceGroupId":1,"value":250}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":5,"semanticUrl":"ohneSosse","jumpToDependencies":false,"name":"ohne Soße","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":50,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":6,"semanticUrl":"Pesto","jumpToDependencies":false,"name":"Pesto","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":51,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":260},{"sizeId":2,"priceGroupId":1,"value":340},{"sizeId":3,"priceGroupId":1,"value":490}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":7,"semanticUrl":"ScharfeSosse","jumpToDependencies":false,"name":"Scharfe Soße","articleNumber":"0","additives":[2,7],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":53,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":150},{"sizeId":2,"priceGroupId":1,"value":180},{"sizeId":3,"priceGroupId":1,"value":250}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":8,"semanticUrl":"ZazikiKlekse","jumpToDependencies":false,"name":"Zaziki Klekse","articleNumber":"0","additives":[21,30],"allowPartitions":[1],"parentArticleGroupId":24,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":64,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":110},{"sizeId":2,"priceGroupId":1,"value":180},{"sizeId":3,"priceGroupId":1,"value":250}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":24},{"parentId":23,"sortIndex":1,"name":"Fleisch","description":"","semanticUrl":"Fleisch","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"Schinken","jumpToDependencies":false,"name":"Schinken","articleNumber":"0","additives":[2,5,20,21,22,28,31,35],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":3,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":120},{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":1,"semanticUrl":"Hackfleisch","jumpToDependencies":false,"name":"Hackfleisch","articleNumber":"0","additives":[20,21,22,30,31,34],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":33,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":2,"semanticUrl":"Putenbrust","jumpToDependencies":false,"name":"Putenbrust","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":34,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":3,"semanticUrl":"Gyros","jumpToDependencies":false,"name":"Gyros","articleNumber":"0","additives":[31,35],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":35,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":490},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":4,"semanticUrl":"Pfeffersalami","jumpToDependencies":false,"name":"Pfeffersalami","articleNumber":"0","additives":[2,5,35],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":36,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460},{"sizeId":1,"priceGroupId":1,"value":240}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":6,"semanticUrl":"Shrimps","jumpToDependencies":false,"name":"Shrimps","articleNumber":"0","additives":[25],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":38,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":140},{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":7,"semanticUrl":"FruttidiMare","jumpToDependencies":false,"name":"Frutti di Mare","articleNumber":"0","description":"verschiedene Meeresfrüchte","additives":[23,25],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":39,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":8,"semanticUrl":"Salami","jumpToDependencies":false,"name":"Salami","articleNumber":"0","additives":[1,2,5,21,34,35],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":8,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":9,"semanticUrl":"Huehnerbruststreifen","jumpToDependencies":false,"name":"Hühnerbruststreifen","articleNumber":"0","additives":[36],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":9,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":10,"semanticUrl":"Bacon","jumpToDependencies":false,"name":"Bacon","articleNumber":"0","additives":[35],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":10,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":11,"semanticUrl":"Thunfisch","jumpToDependencies":false,"name":"Thunfisch","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":25,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":11,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":120},{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":25},{"parentId":23,"sortIndex":1,"name":"Dressings","description":"","semanticUrl":"Dressings","articleGroups":[],"articles":[{"sortIndex":100,"semanticUrl":"ohneDressing","jumpToDependencies":false,"name":"ohne Dressing","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":56,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":126,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":0},{"sizeId":12,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":56},{"parentId":23,"sortIndex":2,"name":"Obst & Gemüse","description":"","semanticUrl":"ObstGemse","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"Paprika","jumpToDependencies":false,"name":"Paprika","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":28,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":1,"semanticUrl":"Jalapeños","jumpToDependencies":false,"name":"Jalapeños","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":29,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":2,"semanticUrl":"Gurke","jumpToDependencies":false,"name":"Gurke","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":30,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":3,"semanticUrl":"Artischocken","jumpToDependencies":false,"name":"Artischocken","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":31,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":4,"semanticUrl":"Ruccola","jumpToDependencies":false,"name":"Ruccola","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":32,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":350}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":6,"semanticUrl":"Zwiebeln","jumpToDependencies":false,"name":"Zwiebeln","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":12,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":7,"semanticUrl":"Spargel","jumpToDependencies":false,"name":"Spargel","articleNumber":"0","additives":[2],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":14,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":7,"semanticUrl":"Cherrytomaten","jumpToDependencies":false,"name":"Cherrytomaten","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1149,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":8,"semanticUrl":"Peperoni","jumpToDependencies":false,"name":"Peperoni","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":23,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":9,"semanticUrl":"Oliven","jumpToDependencies":false,"name":"Oliven","articleNumber":"0","additives":[2,5],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":24,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":10,"semanticUrl":"Kidneybohnen","jumpToDependencies":false,"name":"Kidneybohnen","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":25,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":11,"semanticUrl":"Broccoli","jumpToDependencies":false,"name":"Broccoli","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":15,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":12,"semanticUrl":"Champignons","jumpToDependencies":false,"name":"Champignons","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":13,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":70},{"sizeId":1,"priceGroupId":1,"value":140},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":13,"semanticUrl":"Tomaten","jumpToDependencies":false,"name":"Tomaten","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":16,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":14,"semanticUrl":"Mais","jumpToDependencies":false,"name":"Mais","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":17,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340},{"sizeId":1,"priceGroupId":1,"value":170}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":15,"semanticUrl":"Spinat","jumpToDependencies":false,"name":"Spinat","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":18,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":280},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":17,"semanticUrl":"Ananas","jumpToDependencies":false,"name":"Ananas","articleNumber":"0","additives":[2],"allowPartitions":[1],"parentArticleGroupId":26,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":4,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":26},{"parentId":23,"sortIndex":4,"name":"versteckte Zutaten","description":"","semanticUrl":"versteckteZutaten","articleGroups":[{"parentId":51,"sortIndex":5,"name":"Dressings","description":"","semanticUrl":"Dressings","articleGroups":[],"articles":[{"sortIndex":100,"semanticUrl":"Knoblauch","jumpToDependencies":false,"name":"French","articleNumber":"0","additives":[22],"allowPartitions":[1],"parentArticleGroupId":57,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":144,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":200,"semanticUrl":"American","jumpToDependencies":false,"name":"Öl & Essig","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":57,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":145,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":300,"semanticUrl":"Joghurt","jumpToDependencies":false,"name":"Gartenkräuter","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":57,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":146,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":400,"semanticUrl":"Italien","jumpToDependencies":false,"name":"Balsamico","articleNumber":"0","additives":[33],"allowPartitions":[1],"parentArticleGroupId":57,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":147,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":57}],"articles":[{"sortIndex":0,"semanticUrl":"SCHNEIDEN","jumpToDependencies":false,"name":"SCHNEIDEN","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1156,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":98,"semanticUrl":"ohneweitereZutat","jumpToDependencies":false,"name":"ohne weitere Zutat","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1182,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":14,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":98,"semanticUrl":"PK1","jumpToDependencies":false,"name":"PK1","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":false,"id":1192,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":99,"semanticUrl":"","jumpToDependencies":false,"name":"PK2","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1194,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":240},{"sizeId":2,"priceGroupId":1,"value":360},{"sizeId":3,"priceGroupId":1,"value":460}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":100,"semanticUrl":"Gouda","jumpToDependencies":false,"name":"Gouda","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":5,"ingredients":[{"articlesId":5}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":260},{"sizeId":2,"priceGroupId":1,"value":340},{"sizeId":3,"priceGroupId":1,"value":490},{"sizeId":11,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":100,"semanticUrl":"","jumpToDependencies":false,"name":"PK3","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1193,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":200,"semanticUrl":"Baguettebrot","jumpToDependencies":false,"name":"Baguettebrot","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":148,"ingredients":[],"menuArticle":false,"prices":[],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":300,"semanticUrl":"BaguetteSalat","jumpToDependencies":false,"name":"BaguetteSalat ","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":149,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":500,"semanticUrl":"ImKarton","jumpToDependencies":false,"name":"Im Karton","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":51,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":false,"id":1155,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":100}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":51},{"parentId":23,"sortIndex":4,"name":"Verpackung","description":"","semanticUrl":"Verpackung","articleGroups":[],"articles":[{"sortIndex":100,"semanticUrl":"ImKarton","jumpToDependencies":false,"name":"Im Karton","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":60,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":false,"id":1155,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":100}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":200,"semanticUrl":"InderTuete","jumpToDependencies":false,"name":"In der Tüte","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":60,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1180,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":60},{"parentId":23,"sortIndex":5,"name":"Gewürze","description":"","semanticUrl":"Gewrze","articleGroups":[{"parentId":29,"sortIndex":6,"name":"Käse","description":"","semanticUrl":"Kse","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"veganerKaesestattGouda","jumpToDependencies":false,"name":"veganer Käse statt Gouda","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1163,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"pflanzlicherKaeseersatz","jumpToDependencies":false,"name":"pflanzlicher Käseersatz","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1164,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"ExtraGouda","jumpToDependencies":false,"name":"Extra Gouda","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1165,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":150},{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"Mozzarella","jumpToDependencies":false,"name":"Mozzarella","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1166,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":100,"semanticUrl":"wenigKaese","jumpToDependencies":false,"name":"wenig Käse","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":42,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":300,"semanticUrl":"Hirtenkaese","jumpToDependencies":false,"name":"Hirtenkäse","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":26,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":150},{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":500,"semanticUrl":"Gorgonzola","jumpToDependencies":false,"name":"Gorgonzola","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":27,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":600,"semanticUrl":"GranaPadano","jumpToDependencies":false,"name":"Grana Padano","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":41,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":700,"semanticUrl":"Ei","jumpToDependencies":false,"name":"Ei","articleNumber":"0","additives":[22],"allowPartitions":[1],"parentArticleGroupId":34,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":22,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":150},{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":34},{"parentId":29,"sortIndex":6,"name":"versteckte Zutaten","description":"","semanticUrl":"versteckteZutaten","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"SCHNEIDEN","jumpToDependencies":false,"name":"SCHNEIDEN","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":50,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1156,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":100,"semanticUrl":"Gouda","jumpToDependencies":false,"name":"Gouda","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":50,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":5,"ingredients":[{"articlesId":5}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":260},{"sizeId":2,"priceGroupId":1,"value":340},{"sizeId":3,"priceGroupId":1,"value":490},{"sizeId":11,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":200,"semanticUrl":"Baguettebrot","jumpToDependencies":false,"name":"Baguettebrot","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":50,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":148,"ingredients":[],"menuArticle":false,"prices":[],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":300,"semanticUrl":"BaguetteSalat","jumpToDependencies":false,"name":"BaguetteSalat ","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":50,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":149,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":400,"semanticUrl":"Teig","jumpToDependencies":false,"name":"Teig","articleNumber":"0","additives":[20],"allowPartitions":[1],"parentArticleGroupId":50,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":6,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":500,"semanticUrl":"ImKarton","jumpToDependencies":false,"name":"Im Karton","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":50,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":false,"id":1155,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":100}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":50},{"parentId":29,"sortIndex":6,"name":"Verpackung","description":"","semanticUrl":"Verpackung","articleGroups":[],"articles":[{"sortIndex":100,"semanticUrl":"ImKarton","jumpToDependencies":false,"name":"Im Karton","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":59,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":false,"id":1155,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":100}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":200,"semanticUrl":"InderTuete","jumpToDependencies":false,"name":"In der Tüte","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":59,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1180,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":59}],"articles":[{"sortIndex":0,"semanticUrl":"PizzaGewuerz","jumpToDependencies":false,"name":"Pizza Gewürz","articleNumber":"0","description":"Orégano Basilikum Thymian","additives":[],"allowPartitions":[1],"parentArticleGroupId":29,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":83,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":1,"semanticUrl":"OhnePizzaGewuerz","jumpToDependencies":false,"name":"Ohne Pizza Gewürz","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":29,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":84,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":2,"semanticUrl":"ChilliePulver","jumpToDependencies":false,"name":"Chillie Pulver","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":29,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":85,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":30},{"sizeId":2,"priceGroupId":1,"value":50},{"sizeId":3,"priceGroupId":1,"value":70}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":3,"semanticUrl":"FruttiPulver","jumpToDependencies":false,"name":"Frutti Pulver","articleNumber":"0","description":"Dill ","additives":[],"allowPartitions":[1],"parentArticleGroupId":29,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":86,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":30},{"sizeId":2,"priceGroupId":1,"value":50},{"sizeId":3,"priceGroupId":1,"value":70}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":4,"semanticUrl":"KnoblauchPulver","jumpToDependencies":false,"name":"Knoblauch Pulver","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":29,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":87,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":30},{"sizeId":2,"priceGroupId":1,"value":50},{"sizeId":3,"priceGroupId":1,"value":70}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":29},{"parentId":23,"menuImage":"","sortIndex":5,"name":"Dips","description":"","description2":"","semanticUrl":"Dips","articleGroups":[],"articles":[{"sortIndex":100,"semanticUrl":"OhneDip","jumpToDependencies":false,"name":"Ohne Dip","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":44,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":101,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":11,"priceGroupId":1,"value":0},{"sizeId":13,"priceGroupId":1,"value":0},{"sizeId":10,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":44},{"parentId":23,"sortIndex":6,"name":"Käse","description":"","semanticUrl":"Kse","articleGroups":[],"articles":[{"sortIndex":0,"semanticUrl":"veganerKaesestattGouda","jumpToDependencies":false,"name":"veganer Käse statt Gouda","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1163,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"pflanzlicherKaeseersatz","jumpToDependencies":false,"name":"pflanzlicher Käseersatz","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1164,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"ExtraGouda","jumpToDependencies":false,"name":"Extra Gouda","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1165,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":150},{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"Mozzarella","jumpToDependencies":false,"name":"Mozzarella","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":1166,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":100,"semanticUrl":"wenigKaese","jumpToDependencies":false,"name":"wenig Käse","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":42,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":0},{"sizeId":2,"priceGroupId":1,"value":0},{"sizeId":3,"priceGroupId":1,"value":0}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":300,"semanticUrl":"Hirtenkaese","jumpToDependencies":false,"name":"Hirtenkäse","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":26,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":150},{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":500,"semanticUrl":"Gorgonzola","jumpToDependencies":false,"name":"Gorgonzola","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":27,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":600,"semanticUrl":"Gouda","jumpToDependencies":false,"name":"Gouda","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":5,"ingredients":[{"articlesId":5}],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":260},{"sizeId":2,"priceGroupId":1,"value":340},{"sizeId":3,"priceGroupId":1,"value":490},{"sizeId":11,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":600,"semanticUrl":"GranaPadano","jumpToDependencies":false,"name":"Grana Padano","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":41,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":1,"priceGroupId":1,"value":290},{"sizeId":2,"priceGroupId":1,"value":430},{"sizeId":3,"priceGroupId":1,"value":550}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":700,"semanticUrl":"Ei","jumpToDependencies":false,"name":"Ei","articleNumber":"0","additives":[22],"allowPartitions":[1],"parentArticleGroupId":35,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":false,"id":22,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":12,"priceGroupId":1,"value":150},{"sizeId":1,"priceGroupId":1,"value":170},{"sizeId":2,"priceGroupId":1,"value":250},{"sizeId":3,"priceGroupId":1,"value":340}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":35}],"articles":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":false}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":false},"id":23},{"sortIndex":-2,"name":"Dips","description":"","semanticUrl":"Dip","articleGroups":[],"articles":[{"sortIndex":200,"semanticUrl":"Knobi","jumpToDependencies":false,"name":"Haus Knobi","articleNumber":"0","additives":[22],"allowPartitions":[1],"parentArticleGroupId":43,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":66,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":200}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":300,"semanticUrl":"Zaziki","jumpToDependencies":false,"name":"Zaziki","articleNumber":"0","additives":[21],"allowPartitions":[1],"parentArticleGroupId":43,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":68,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":200}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":500,"semanticUrl":"Remoulade","jumpToDependencies":false,"name":"Remoulade","articleNumber":"0","additives":[22],"allowPartitions":[1],"parentArticleGroupId":43,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":67,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":200}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":600,"semanticUrl":"Curry","jumpToDependencies":false,"name":"Curry","articleNumber":"0","additives":[22],"allowPartitions":[1],"parentArticleGroupId":43,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":69,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":10,"priceGroupId":1,"value":200}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":43},{"sortIndex":0,"name":"Beilagen","description":"","semanticUrl":"Beilagen","articleGroups":[],"articles":[{"sortIndex":100,"semanticUrl":"Pizzabroetchen","jumpToDependencies":false,"name":"Pizzabrötchen","articleNumber":"0","description":"12 Pizzabrötchen","additives":[],"allowPartitions":[1],"parentArticleGroupId":64,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":65,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":400}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":200,"semanticUrl":"PizzabrotmitKaese","jumpToDependencies":true,"name":"Pizzabrot mit Käse","articleNumber":"0","description":"6 Pizzabrötchen mit Käse","additives":[],"allowPartitions":[1],"parentArticleGroupId":64,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":true,"exceptFromMinvalue":true,"id":99,"ingredients":[{"articlesId":5}],"menuArticle":false,"prices":[{"sizeId":13,"priceGroupId":1,"value":650}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[{"articleDependencyAttributeGroupId":5,"sortIndex":100,"partitions":[{"name":"Auswahl","articleIds":[1155,1180],"sizeId":13}]}]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":64},{"sortIndex":4,"name":"Getränke","description":"","semanticUrl":"Getrnke","articleGroups":[],"articles":[{"sortIndex":-4,"semanticUrl":"Mineralwasserstill","jumpToDependencies":false,"name":"Mineralwasser still","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":1177,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":6,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-3,"semanticUrl":"MineralwassermitSprudel","jumpToDependencies":false,"name":"Mineralwasser mit Sprudel","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":54,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":6,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-3,"semanticUrl":"Fanta","jumpToDependencies":false,"name":"Fanta","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":56,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":4,"priceGroupId":1,"value":300}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-3,"semanticUrl":"Apfelsaft","jumpToDependencies":false,"name":"Apfelsaft","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":58,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":7,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-3,"semanticUrl":"Orangensaft","jumpToDependencies":false,"name":"Orangensaft","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":59,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":7,"priceGroupId":1,"value":150}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-2,"semanticUrl":"Cola","jumpToDependencies":false,"name":"Cola","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":55,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":4,"priceGroupId":1,"value":300}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-2,"semanticUrl":"Sprite","jumpToDependencies":false,"name":"Sprite","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":57,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":4,"priceGroupId":1,"value":300}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-2,"semanticUrl":"Lambrusco","jumpToDependencies":false,"name":"Lambrusco","articleNumber":"0","description":"Lambrusco Grasparossa Cherubino Italia","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":1173,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":6,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-2,"semanticUrl":"Colalight","jumpToDependencies":false,"name":"Cola light","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":1178,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":4,"priceGroupId":1,"value":300}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":-1,"semanticUrl":"Merlot","jumpToDependencies":false,"name":"Merlot","articleNumber":"0","description":"Cipriano Merlot IGT Veneto Italia","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":1174,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":6,"priceGroupId":1,"value":750}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":0,"semanticUrl":"BecksPils","jumpToDependencies":false,"name":"Beck's Pils","articleNumber":"0","additives":[37],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":63,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":8,"priceGroupId":1,"value":200}],"soldOut":false,"upgradeable":false,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]},{"sortIndex":4,"semanticUrl":"BecksGreenLemon","jumpToDependencies":false,"name":"Beck's Green Lemon","articleNumber":"0","additives":[],"allowPartitions":[1],"parentArticleGroupId":21,"recommendedArticleIds":[],"bonusPoints":0,"bonusValue":0.0000,"discountable":false,"exceptFromMinvalue":true,"id":1176,"ingredients":[],"menuArticle":false,"prices":[{"sizeId":8,"priceGroupId":1,"value":200}],"soldOut":false,"upgradeable":true,"subArticleIds":[],"autoAddedArticleIds":[],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"nutritionalValues":[],"nutritionalUnit":"g","articleDependencyGroups":[]}],"availabilities":[{"type":"bool","value":true}],"visibilities":[{"type":"bool","value":true}],"availability":{"type":"bool","value":true},"visibility":{"type":"bool","value":true},"id":21}],"discount":[{"discountId":1,"priceGroupsId":1,"orderTypes":2,"discountPercent":10.00,"OrderDiscounts":[],"DiscountPercent":10.00,"DiscountValue":0.0},{"discountId":2,"priceGroupsId":1,"orderTypes":6,"discountPercent":10.00,"OrderDiscounts":[],"DiscountPercent":10.00,"DiscountValue":0.0}],"orderTypes":[{"id":5,"name":"Lieferung Onlineshop","isEshop":true,"isDelivery":true,"bookImmediately":false,"onlineshopHint":"liefern lassen","isRestaurant":false},{"id":6,"name":"Abholung Onlineshop","isEshop":true,"isDelivery":false,"bookImmediately":false,"onlineshopHint":"abholen","isRestaurant":false}],"orderTypesAll":[{"id":1,"name":"Lieferung","isEshop":false,"isDelivery":true,"bookImmediately":false,"isRestaurant":false},{"id":2,"name":"Abholung","isEshop":false,"isDelivery":false,"bookImmediately":false,"isRestaurant":false},{"id":5,"name":"Lieferung Onlineshop","isEshop":true,"isDelivery":true,"bookImmediately":false,"onlineshopHint":"liefern lassen","isRestaurant":false},{"id":6,"name":"Abholung Onlineshop","isEshop":true,"isDelivery":false,"bookImmediately":false,"onlineshopHint":"abholen","isRestaurant":false}],"sizes":[{"id":1,"name":"Mini","description":"Pizza","sortIndex":100,"visibleShop":true},{"id":2,"name":"Single","description":"Pizza","sortIndex":200,"visibleShop":true},{"id":3,"name":"Jumbo","description":"Pizza","sortIndex":300,"visibleShop":true},{"id":4,"name":"1 l","description":"Getränke","sortIndex":400,"baseUnit":"l","baseFactor":1.00,"visibleShop":true},{"id":5,"name":"0,5 l","description":"Getränke","sortIndex":500,"baseUnit":"l","baseFactor":0.50,"visibleShop":true},{"id":6,"name":"0,75 l","description":"Getränke","sortIndex":600,"baseUnit":"l","baseFactor":0.75,"visibleShop":true},{"id":7,"name":"0,2 l","description":"Getränke","sortIndex":700,"baseUnit":"l","baseFactor":0.20,"visibleShop":true},{"id":8,"name":"0,33 l","description":"Getränke","sortIndex":0,"baseUnit":"l","baseFactor":0.33,"visibleShop":true},{"id":9,"name":"1,5 l","description":"Getränke","sortIndex":0,"baseUnit":"l","baseFactor":1.50,"visibleShop":true},{"id":10,"name":"Dip","description":"Dips","sortIndex":0,"baseUnit":"Kg","baseFactor":0.12,"visibleShop":true},{"id":11,"name":"Baguette","sortIndex":0,"visibleShop":true},{"id":12,"name":"Salat","sortIndex":0,"visibleShop":true},{"id":13,"name":"Pizzabrötchen","sortIndex":0,"visibleShop":true},{"id":14,"name":"Kidsmenü","description":"Pizza","sortIndex":0,"visibleShop":true}],"storeTimeEvents":[{"id":1,"name":"Weihnachten","description":"","date":"24.12.2021-25.12.2021"},{"id":5,"name":"Silvester","description":"","date":"31.12.2021-31.12.2021"},{"id":6,"name":"Wegen Hitze später geöffnet","description":"","date":"20.07.2022-20.07.2022"},{"id":7,"name":"Weihnachtsfeier","description":"","date":"16.12.2022-16.12.2022"},{"id":9,"name":"Weihnachten","description":"","date":"24.12.2022-26.12.2022"},{"id":10,"name":"Silvester","description":"","date":"31.12.2022-31.12.2022"},{"id":12,"name":"Neujahr","description":"","date":"01.01.2024-01.01.2024"},{"id":1011,"name":"Silvester","description":"","date":"31.12.2023-31.12.2023"},{"id":1012,"name":"Ostermontag","description":"","date":"01.04.2024-01.04.2024"},{"id":1013,"name":"Pfingstmomtag","description":"","date":"20.05.2024-20.05.2024"},{"id":1014,"name":"Silvester","description":"","date":"31.12.2024-31.12.2024"},{"id":1016,"name":"Ostermontag 25","description":"","date":"21.04.2025-21.04.2025"}],"storeTimes":[{"id":2,"name":"Geschlossen","description":"","days":"","times":"","priority":980,"isOpeningTime":true,"useForPizzakom":true,"priceGroupId":1,"events":"1,5,9,10,1014"},{"id":3,"name":"Di-So","description":"Dienstag-Sonntag und Ostermontag geöffnet!","days":"134567","times":"17:00-20:30","priority":990,"isOpeningTime":true,"useForPizzakom":false,"priceGroupId":1,"events":""},{"id":5,"name":"Geöffnet","description":"","days":"1234567","times":"17:00-20:30","priority":100,"isOpeningTime":false,"useForPizzakom":false,"priceGroupId":1,"events":"1016"}],"nutritionalValues":[{"nutritionalValuesId":1,"name":"Brennwert","unit":"kJ","orderIndex":100,"referenceValue":8400,"optional":false,"id":1},{"nutritionalValuesId":2,"name":"Brennwert","unit":"kcal","orderIndex":150,"referenceValue":2000,"optional":false,"id":2},{"nutritionalValuesId":3,"name":"Fett","unit":"g","orderIndex":200,"referenceValue":70,"optional":false,"id":3},{"nutritionalValuesId":4,"parentId":3,"name":"- davon gesättigte Fettsäuren","unit":"g","orderIndex":300,"referenceValue":20,"optional":false,"id":4},{"nutritionalValuesId":5,"parentId":3,"name":"- davon einfach ungesättigte Fettsäuren","unit":"g","orderIndex":400,"optional":true,"id":5},{"nutritionalValuesId":6,"parentId":3,"name":"- davon mehrfach ungesättigte Fettsäuren","unit":"g","orderIndex":500,"optional":true,"id":6},{"nutritionalValuesId":7,"name":"Kohlenhydrate","unit":"g","orderIndex":600,"referenceValue":260,"optional":false,"id":7},{"nutritionalValuesId":8,"parentId":7,"name":"- davon Zucker","unit":"g","orderIndex":700,"referenceValue":90,"optional":false,"id":8},{"nutritionalValuesId":9,"parentId":7,"name":"- davon mehrwertige Alkohole","unit":"g","orderIndex":800,"optional":true,"id":9},{"nutritionalValuesId":10,"parentId":7,"name":"- davon Stärke","unit":"g","orderIndex":900,"optional":true,"id":10},{"nutritionalValuesId":11,"name":"Ballaststoffe","unit":"g","orderIndex":1000,"optional":true,"id":11},{"nutritionalValuesId":12,"name":"Eiweiß","unit":"g","orderIndex":1100,"referenceValue":50,"optional":false,"id":12},{"nutritionalValuesId":13,"name":"Salz","unit":"g","orderIndex":1200,"referenceValue":6,"optional":false,"id":13}]}
-  data.value = temp;
-    filterPizza();
-    filterSauce();
-    filter_meat_fish();
-    filter_veggies();
-    filter_cheese();
-    filter_salats();
-    filter_side_dishes();
-    filter_dips();
-    filter_drinks();
-    filter_baguettes();
-    collect_ingredients();
-
-    try {
-      const filteredIngedrients = findArticleGroupById(data.value, getId("ingredients"));
-      // hier nach Namen da unterschiedliche Ids Sittensen / Zeven
-      const filteredHidden = filteredIngedrients.articleGroups.find((el) => el.name === 'versteckte Zutaten');
-      const filteredPK1 = filteredHidden.articles.find((el) => el.name === 'PK1').prices;
-      const filteredPK2 = filteredHidden.articles.find((el) => el.name === 'PK2').prices;
-      const filteredPK3 = filteredHidden.articles.find((el) => el.name === 'PK3').prices;
-      set_prices_self_arrange({'PK1': filteredPK1, 'PK2': filteredPK2, 'PK3': filteredPK3});
-    } catch (error) {
-      console.log('Versteckte PK Preise nicht korrekt eingepflegt');
-    }
-
-
-    return {
-      pizzen: filteredPizza,
-      saucen: filteredSauce,
-      prices: prices_self_arrange,
-      meatFish: filteredMeatFish,
-      veggies: filteredVeggies,
-      cheese: filteredCheese,
-      salats: filteredSalats,
-      sideDishes: filteredSideDishes,
-      dips: filteredDips,
-      drinks: filteredDrinks,
-      sizes: data.value.sizes,
-      baguettes: filteredBaguettes,
-      ingredients: allIngredients,
-      route: route,
-    };
-*/
-
-
-  const apiBase = import.meta.env.DEV
-    ? "/shop-api"
-    : "https://onlineshop.pizza-flitza.de";
-  const url = `${apiBase}/${route.params.location}/data/storeMenucard.json`;
-  route.params.location;
-  return axios.get(`${url}`).then((response) => {
-    data.value = response.data;
-    filterPizza();
-    filterSauce();
-    filter_meat_fish();
-    filter_veggies();
-    filter_cheese();
-    filter_salats();
-    filter_side_dishes();
-    filter_dips();
-    filter_drinks();
-    filter_baguettes();
-    collect_ingredients();
-    filter_plant_based();
-    filter_side_dishes_today();
-    group_side_dishes();
-    collect_diy_ingredients();
-    group_drinks();
-
-    try {
-      const filteredIngedrients = findArticleGroupById(
-        data.value,
-        getId("ingredients")
-      );
-      // hier nach Namen da unterschiedliche Ids Sittensen / Zeven
-      const filteredHidden = filteredIngedrients.articleGroups.find(
-        (el) => el.name === "versteckte Zutaten"
-      );
-      const filteredPK1 = filteredHidden.articles.find(
-        (el) => el.name === "PK1"
-      ).prices;
-      const filteredPK2 = filteredHidden.articles.find(
-        (el) => el.name === "PK2"
-      ).prices;
-      const filteredPK3 = filteredHidden.articles.find(
-        (el) => el.name === "PK3"
-      ).prices;
-
-      set_prices_self_arrange({
-        PK1: filteredPK1,
-        PK2: filteredPK2,
-        PK3: filteredPK3,
-      });
-    } catch (error) {
-      console.log('Versteckte PK Preise nicht korrekt eingepflegt');
-    }
-
-    return {
-      pizzen: filteredPizza,
-      kidsMenu: kidsMenu,
-      saucen: filteredSauce,
-      prices: prices_self_arrange,
-      meatFish: filteredMeatFish,
-      veggies: filteredVeggies,
-      cheese: filteredCheese,
-      plantBased: filteredPlantBased,
-      salats: filteredSalats,
-      sideDishes: filteredSideDishes,
-      sideDishGroups: groupedSideDishes,
-      dips: filteredDips,
-      drinks: filteredDrinks,
-      drinkGroups: groupedDrinks,
-      sizes: data.value.sizes,
-      baguettes: filteredBaguettes,
-      diyBaguette: diyBaguette,
-      diyIngredients: diyIngredients,
-      sideDishesToday: filteredSideDishesToday,
-      ingredients: allIngredients,
-      getDietFlags: getDietFlags,
-      route: route,
-    };
-  });
 }

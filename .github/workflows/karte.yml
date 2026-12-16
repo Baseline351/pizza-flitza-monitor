@@ -1,0 +1,68 @@
+name: Karte holen
+
+# Holt einmal am Tag die Speisekarte aus dem FoodGenius-Shop (Zeven + Sittensen)
+# und speichert sie in public/data/<standort>/menu.json, wenn sich etwas geändert hat.
+# Danach wird geprüft, ob sich die Seite noch bauen lässt.
+#
+# Zeit: 14:20 UTC = 15:20 Uhr Winterzeit / 16:20 Uhr Sommerzeit, also vor dem
+# Pi-Update um 16:50. GitHub startet geplante Abläufe manchmal etwas später.
+# Von Hand starten: GitHub -> Actions -> "Karte holen" -> "Run workflow".
+
+on:
+  schedule:
+    - cron: "20 14 * * *"
+  workflow_dispatch:
+  push:
+    branches: [neuer-shop]
+    paths:
+      - "scripts/**"
+      - "config/shops.json"
+      - ".github/workflows/karte.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: karte
+  cancel-in-progress: false
+
+jobs:
+  karte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Karte aus dem Shop holen
+        id: fetch
+        # Schlägt ein Standort fehl, bleibt seine alte Datei liegen; der Ablauf wird rot,
+        # damit man es merkt. Gültige Standorte werden trotzdem gespeichert.
+        run: node scripts/fetch-menu.mjs
+        continue-on-error: true
+
+      - name: Seite bauen (Prüfung)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Geänderte Karte speichern
+        run: |
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "Karte unverändert"
+          else
+            git config user.name "karte-bot"
+            git config user.email "karte-bot@users.noreply.github.com"
+            git commit -m "Karte aktualisiert ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Fehler beim Holen melden
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::Mindestens ein Standort konnte nicht geholt werden – es bleibt der letzte gute Stand. Details im Schritt 'Karte aus dem Shop holen'."
+          exit 1

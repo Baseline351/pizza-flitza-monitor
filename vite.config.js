@@ -11,13 +11,4 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-  server: {
-    proxy: {
-      "/shop-api": {
-        target: "https://onlineshop.pizza-flitza.de",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/shop-api/, ""),
-      },
-    },
-  },
 });

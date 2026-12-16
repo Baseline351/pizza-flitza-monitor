@@ -177,12 +177,14 @@ const getIngredient = (thisIngredients) => {
                   v-for="(offer, offerIndex) in group.offers"
                   :key="`offer_${index}_${offerIndex}`"
                 >
-                  <div class="offer-banner-day">Nur {{ getTodayName() }}</div>
+                  <div class="offer-banner-day">
+                    {{ offer.dayLabel || `Nur ${getTodayName()}` }}
+                  </div>
                   <div class="offer-banner-row">
                     <div>{{ offer.name }}</div>
                     <div class="product-price">
                       <div class="product-price-value">
-                        {{ getPrice(offer.prices[0].value) }}
+                        {{ offer.prices.length ? getPrice(offer.prices[0].value) : "" }}
                       </div>
                       <div class="product-price-currency">€</div>
                     </div>
