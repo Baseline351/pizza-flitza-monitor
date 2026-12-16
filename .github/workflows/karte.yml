@@ -14,7 +14,7 @@ on:
     - cron: "20 14 * * *"
   workflow_dispatch:
   push:
-    branches: [main, neuer-shop]
+    branches: [main]
     paths-ignore:
       - "public/data/**"   # Karten-Commits des Ablaufs selbst lösen keinen neuen Lauf aus
       - "**.md"
@@ -69,8 +69,7 @@ jobs:
           done
 
       - name: Fertige Seite in Branch "pi" legen
-        # Nur von main – solange der Umbau im Branch neuer-shop liegt, auch von dort.
-        if: github.ref_name == 'main' || github.ref_name == 'neuer-shop'
+        if: github.ref_name == 'main'
         run: |
           cd dist
           git init -q
