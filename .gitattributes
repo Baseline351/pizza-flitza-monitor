@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Dateien für die Raspberry Pis immer mit Linux-Zeilenenden (auch beim Auschecken unter Windows)
+*.sh text eol=lf
+pi/*.py text eol=lf

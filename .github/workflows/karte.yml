@@ -1,8 +1,9 @@
 name: Karte holen
 
-# Holt einmal am Tag die Speisekarte aus dem FoodGenius-Shop (Zeven + Sittensen)
-# und speichert sie in public/data/<standort>/menu.json, wenn sich etwas geändert hat.
-# Danach wird geprüft, ob sich die Seite noch bauen lässt.
+# Holt einmal am Tag die Speisekarte aus dem FoodGenius-Shop (Zeven + Sittensen),
+# speichert sie in public/data/<standort>/menu.json (nur wenn sich etwas geändert hat),
+# baut die Seite und legt das fertige Ergebnis in den Branch "pi".
+# Die Raspberry Pis holen sich um 16:50 genau diesen Branch (siehe pi/README.md).
 #
 # Zeit: 14:20 UTC = 15:20 Uhr Winterzeit / 16:20 Uhr Sommerzeit, also vor dem
 # Pi-Update um 16:50. GitHub startet geplante Abläufe manchmal etwas später.
@@ -13,11 +14,11 @@ on:
     - cron: "20 14 * * *"
   workflow_dispatch:
   push:
-    branches: [neuer-shop]
-    paths:
-      - "scripts/**"
-      - "config/shops.json"
-      - ".github/workflows/karte.yml"
+    branches: [main, neuer-shop]
+    paths-ignore:
+      - "public/data/**"   # Karten-Commits des Ablaufs selbst lösen keinen neuen Lauf aus
+      - "**.md"
+      - "pi/**"
 
 permissions:
   contents: write
@@ -39,15 +40,10 @@ jobs:
 
       - name: Karte aus dem Shop holen
         id: fetch
-        # Schlägt ein Standort fehl, bleibt seine alte Datei liegen; der Ablauf wird rot,
-        # damit man es merkt. Gültige Standorte werden trotzdem gespeichert.
+        # Schlägt ein Standort fehl, bleibt seine alte Datei liegen; der Ablauf wird am
+        # Ende rot, damit man es merkt. Gültige Standorte werden trotzdem gespeichert.
         run: node scripts/fetch-menu.mjs
         continue-on-error: true
-
-      - name: Seite bauen (Prüfung)
-        run: |
-          npm ci
-          npm run build
 
       - name: Geänderte Karte speichern
         run: |
@@ -60,6 +56,31 @@ jobs:
             git commit -m "Karte aktualisiert ($(date -u +%Y-%m-%d))"
             git push
           fi
+
+      - name: Seite bauen
+        run: |
+          npm ci
+          npm run build
+          # Für die Pis: welcher Stand ist das?
+          printf '%s\n%s\n' "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/version.txt
+          test -s dist/index.html
+          for loc in $(node -e "console.log(Object.keys(require('./config/shops.json')).join(' '))"); do
+            test -s "dist/data/$loc/menu.json" || { echo "::error::dist/data/$loc/menu.json fehlt"; exit 1; }
+          done
+
+      - name: Fertige Seite in Branch "pi" legen
+        # Nur von main – solange der Umbau im Branch neuer-shop liegt, auch von dort.
+        if: github.ref_name == 'main' || github.ref_name == 'neuer-shop'
+        run: |
+          cd dist
+          git init -q
+          git checkout -q -b pi
+          git config user.name "karte-bot"
+          git config user.email "karte-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Seite für die Pis ($(cat version.txt | head -1), aus ${GITHUB_REF_NAME})"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" pi
+          echo "Branch pi aktualisiert: $(cat version.txt | tr '\n' ' ')"
 
       - name: Fehler beim Holen melden
         if: steps.fetch.outcome == 'failure'
