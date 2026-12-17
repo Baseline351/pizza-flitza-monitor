@@ -3,7 +3,7 @@
  "source": "foodgenius",
  "location": "sittensen",
  "store": "Pizza Flitza Sittensen",
- "fetchedAt": "2026-12-16T18:21:06.076Z",
+ "fetchedAt": "2026-12-17T19:07:05.831Z",
  "groups": [
   {
    "id": 2,
@@ -692,180 +692,6 @@
       {
        "size": "Jumbo",
        "price": 2.5
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    },
-    {
-     "id": 51,
-     "name": "Pizzagewürz",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 0
-      },
-      {
-       "size": "Single",
-       "price": 0
-      },
-      {
-       "size": "Jumbo",
-       "price": 0
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    }
-   ]
-  },
-  {
-   "id": 72,
-   "name": "Con Carne",
-   "prices": [
-    {
-     "size": "Mini",
-     "price": 15.7
-    },
-    {
-     "size": "Single",
-     "price": 21.2
-    },
-    {
-     "size": "Jumbo",
-     "price": 27.8
-    }
-   ],
-   "allergens": [],
-   "diets": [],
-   "groupId": 2,
-   "orderIndex": 6,
-   "description": "Tomatensoße, Kidneybohnen, Hackfleisch, Zwiebeln, Pepperoni und Gouda",
-   "soldOut": false,
-   "ingredients": [
-    {
-     "id": 5,
-     "name": "Tomatensoße",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 0
-      },
-      {
-       "size": "Single",
-       "price": 0
-      },
-      {
-       "size": "Jumbo",
-       "price": 0
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    },
-    {
-     "id": 43,
-     "name": "Hackfleisch",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 2.9
-      },
-      {
-       "size": "Single",
-       "price": 4.3
-      },
-      {
-       "size": "Jumbo",
-       "price": 5.5
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    },
-    {
-     "id": 23,
-     "name": "Kidneybohnen",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 1.7
-      },
-      {
-       "size": "Single",
-       "price": 2.5
-      },
-      {
-       "size": "Jumbo",
-       "price": 3.4
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    },
-    {
-     "id": 32,
-     "name": "Zwiebeln",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 1.7
-      },
-      {
-       "size": "Single",
-       "price": 2.5
-      },
-      {
-       "size": "Jumbo",
-       "price": 3.4
-      },
-      {
-       "size": "Baguette",
-       "price": 1.2
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    },
-    {
-     "id": 27,
-     "name": "Peperoni",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 1.7
-      },
-      {
-       "size": "Single",
-       "price": 2.5
-      },
-      {
-       "size": "Jumbo",
-       "price": 3.4
-      },
-      {
-       "size": "Baguette",
-       "price": 1.2
-      }
-     ],
-     "allergens": [],
-     "diets": []
-    },
-    {
-     "id": 33,
-     "name": "Extra Gouda",
-     "prices": [
-      {
-       "size": "Mini",
-       "price": 2.9
-      },
-      {
-       "size": "Single",
-       "price": 4.3
-      },
-      {
-       "size": "Jumbo",
-       "price": 5.5
       }
      ],
      "allergens": [],
@@ -7458,7 +7284,21 @@
    ]
   }
  ],
- "offers": [],
+ "offers": [
+  {
+   "id": 3,
+   "source": "discountEngine",
+   "title": "10% Abholerrabatt",
+   "claim": "",
+   "start": null,
+   "end": null,
+   "days": null,
+   "times": null,
+   "benefitKind": "Percent",
+   "benefitValue": 10,
+   "targets": []
+  }
+ ],
  "allergens": [
   "Cashewkerne",
   "Dinkel",
