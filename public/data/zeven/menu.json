@@ -3,7 +3,7 @@
  "source": "foodgenius",
  "location": "zeven",
  "store": "Pizza Flitza Zeven",
- "fetchedAt": "2026-12-16T18:21:03.041Z",
+ "fetchedAt": "2026-12-18T19:00:39.982Z",
  "groups": [
   {
    "id": 4,
@@ -5286,7 +5286,7 @@
   },
   {
    "id": 64,
-   "name": "Do it yourself Baguette",
+   "name": "Baguette Do it yourself",
    "prices": [
     {
      "size": "Standard",
@@ -5860,7 +5860,7 @@
   },
   {
    "id": 69,
-   "name": "Veggie",
+   "name": "Baguette Veggie",
    "prices": [
     {
      "size": "Standard",

@@ -3,12 +3,27 @@
  "source": "foodgenius",
  "location": "sittensen",
  "store": "Pizza Flitza Sittensen",
- "fetchedAt": "2026-12-17T19:07:05.831Z",
+ "fetchedAt": "2026-12-18T19:00:43.409Z",
  "groups": [
   {
    "id": 2,
    "name": "Pizza",
+   "orderIndex": 0
+  },
+  {
+   "id": 3,
+   "name": "Pasta",
+   "orderIndex": 1
+  },
+  {
+   "id": 8,
+   "name": "Baguettes",
    "orderIndex": 2
+  },
+  {
+   "id": 5,
+   "name": "Beilagen",
+   "orderIndex": 3
   },
   {
    "id": 4,
@@ -16,24 +31,14 @@
    "orderIndex": 4
   },
   {
-   "id": 5,
-   "name": "Beilagen",
-   "orderIndex": 5
-  },
-  {
    "id": 6,
    "name": "Dips",
-   "orderIndex": 6
+   "orderIndex": 5
   },
   {
    "id": 7,
    "name": "Getränke",
-   "orderIndex": 7
-  },
-  {
-   "id": 8,
-   "name": "Baguettes",
-   "orderIndex": 8
+   "orderIndex": 6
   }
  ],
  "articles": [
@@ -3420,6 +3425,57 @@
    ]
   },
   {
+   "id": 2,
+   "name": "Pomodoro",
+   "prices": [
+    {
+     "size": "Pasta",
+     "price": 6.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 3,
+   "orderIndex": 1,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 3,
+   "name": "Bolognese",
+   "prices": [
+    {
+     "size": "Pasta",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 3,
+   "orderIndex": 2,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 4,
+   "name": "Pesto",
+   "prices": [
+    {
+     "size": "Pasta",
+     "price": 6.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 3,
+   "orderIndex": 3,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
    "id": 94,
    "name": "Salat Basis",
    "prices": [
@@ -5121,7 +5177,7 @@
   },
   {
    "id": 140,
-   "name": "Do it yourself Baguette",
+   "name": "Baguette Do it yourself",
    "prices": [
     {
      "size": "Standard",
@@ -5695,7 +5751,7 @@
   },
   {
    "id": 145,
-   "name": "Veggie",
+   "name": "Baguette Veggie",
    "prices": [
     {
      "size": "Standard",
@@ -7286,9 +7342,9 @@
  ],
  "offers": [
   {
-   "id": 3,
+   "id": 4,
    "source": "discountEngine",
-   "title": "10% Abholerrabatt",
+   "title": "10 % Abholerrabatt",
    "claim": "",
    "start": null,
    "end": null,
