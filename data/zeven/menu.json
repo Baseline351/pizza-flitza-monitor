@@ -1,0 +1,7749 @@
+{
+ "version": 1,
+ "source": "foodgenius",
+ "location": "zeven",
+ "store": "Pizza Flitza Zeven",
+ "fetchedAt": "2026-12-18T19:00:39.982Z",
+ "groups": [
+  {
+   "id": 4,
+   "name": "Pizza",
+   "orderIndex": 0
+  },
+  {
+   "id": 7,
+   "name": "Salate",
+   "orderIndex": 2
+  },
+  {
+   "id": 9,
+   "name": "Beilagen",
+   "orderIndex": 4
+  },
+  {
+   "id": 10,
+   "name": "Dips",
+   "orderIndex": 5
+  },
+  {
+   "id": 23,
+   "name": "Getränke",
+   "orderIndex": 6
+  },
+  {
+   "id": 17,
+   "name": "Baguettes",
+   "orderIndex": 7
+  }
+ ],
+ "articles": [
+  {
+   "id": 201,
+   "name": "Grundpizza",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 8.5
+    },
+    {
+     "size": "Single",
+     "price": 10.5
+    },
+    {
+     "size": "Jumbo",
+     "price": 13.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 0,
+   "description": "Tomatensoße und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Barbecue",
+   "prices": [
+    {
+     "size": "Single",
+     "price": 17.1
+    },
+    {
+     "size": "Jumbo",
+     "price": 22.5
+    },
+    {
+     "size": "Mini",
+     "price": 12.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 1,
+   "description": "Tomatensoße, Zwiebeln, Paprika, Käse, Hühnerbruststreifen, BBQ-Soße",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 123,
+     "name": "Paprika",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 124,
+     "name": "Hühnerbruststreifen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 125,
+     "name": "BBQ-Soße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.1
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Bruschetta-Pizza",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 10.9
+    },
+    {
+     "size": "Single",
+     "price": 14.1
+    },
+    {
+     "size": "Jumbo",
+     "price": 18.1
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 2,
+   "description": "Tomatensoße, Bruschetta Mix (klein gewürfelt) und Ruccola",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 111,
+     "name": "Bruschettamix (klein gewürfelt)",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 112,
+     "name": "Ruccola",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Chicken Curry",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 14.1
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.6
+    },
+    {
+     "size": "Single",
+     "price": 18.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 3,
+   "description": "Currysoße, Ananas, Hühnerstreifen und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 126,
+     "name": "Currysoße Oben Drauf",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 124,
+     "name": "Hühnerbruststreifen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 89,
+     "name": "Ananas",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Chillie Pepper",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 15.2
+    },
+    {
+     "size": "Single",
+     "price": 20.6
+    },
+    {
+     "size": "Jumbo",
+     "price": 26.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 4,
+   "description": "Tomatensoße, Zwiebeln, Jalapenos, Pfeffersalami, Scharfesoße und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 101,
+     "name": "Jalapeños",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 102,
+     "name": "Pfeffersalami",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 103,
+     "name": "Scharfe Soße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Con Carne",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 15.7
+    },
+    {
+     "size": "Single",
+     "price": 21.2
+    },
+    {
+     "size": "Jumbo",
+     "price": 27.8
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 5,
+   "description": "Tomatensoße, Kidneybohnen, Hackfleisch, Zwiebeln, Pepperoni und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 109,
+     "name": "Hackfleisch",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 113,
+     "name": "Kidneybohnen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 114,
+     "name": "Peperoni",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Country",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 13.6
+    },
+    {
+     "size": "Jumbo",
+     "price": 23.7
+    },
+    {
+     "size": "Single",
+     "price": 18.2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 6,
+   "description": "Tomatensoße, Salami, Mais, Paprika, Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 26,
+     "name": "Salami",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      },
+      {
+       "size": "Mini",
+       "price": 10.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 129,
+     "name": "Mais",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 123,
+     "name": "Paprika",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Fit & Fun",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 14.1
+    },
+    {
+     "size": "Single",
+     "price": 18.9
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.6
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 7,
+   "description": "Tomatensoße, Putenbrust, Tomaten, Gouda und Mozzarella",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 104,
+     "name": "Putenbrust",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 106,
+     "name": "Gurken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 91,
+     "name": "Mozzarella",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Flitza Veggie",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 13.8
+    },
+    {
+     "size": "Single",
+     "price": 18.5
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.4
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 8,
+   "description": "Tomatensoße, Zwiebeln, Paprika, Brokkoli, Gouda, Champignons",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 123,
+     "name": "Paprika",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 81,
+     "name": "Broccoli",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 120,
+     "name": "Champignons",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Salat",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Frutti Di Mare",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 12.5
+    },
+    {
+     "size": "Single",
+     "price": 16.5
+    },
+    {
+     "size": "Jumbo",
+     "price": 21.3
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 9,
+   "description": "Knoblauchtomatensauce, Meeresfrüchte, Zwiebeln, Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 117,
+     "name": "Knoblauchtomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 130,
+     "name": "Frutti di Mare",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Frühling",
+   "prices": [
+    {
+     "size": "Single",
+     "price": 19.2
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.8
+    },
+    {
+     "size": "Mini",
+     "price": 14.3
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 10,
+   "description": "Tomatensoße, Schinken, Spargel, Hollandaise und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 115,
+     "name": "Spargel",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 116,
+     "name": "Hollandaise",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.1
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "name": "Funghi",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 9.7
+    },
+    {
+     "size": "Single",
+     "price": 12.4
+    },
+    {
+     "size": "Jumbo",
+     "price": 16.1
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 11,
+   "description": "Tomatensoße, Gouda, Champignons",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 120,
+     "name": "Champignons",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Salat",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Gorgonzola",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 12.5
+    },
+    {
+     "size": "Single",
+     "price": 16.5
+    },
+    {
+     "size": "Jumbo",
+     "price": 21.3
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 12,
+   "description": "Knoblauchtomatensoße, Koblauch, Spinat und Gorgonzola",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 117,
+     "name": "Knoblauchtomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 119,
+     "name": "Spinat",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 11,
+     "name": "Gorgonzola",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 12.5
+      },
+      {
+       "size": "Single",
+       "price": 16.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 21.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "name": "Grennhorn",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 15.7
+    },
+    {
+     "size": "Single",
+     "price": 21.2
+    },
+    {
+     "size": "Jumbo",
+     "price": 27.8
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 13,
+   "description": "Knoblauchtomatensoße, Oliven, Spinat, Zwiebeln, Hirtenkäse",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 117,
+     "name": "Knoblauchtomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 119,
+     "name": "Spinat",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 83,
+     "name": "Hirtenkäse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 132,
+     "name": "Oliven",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Gyros",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 14.1
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.6
+    },
+    {
+     "size": "Single",
+     "price": 18.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 14,
+   "description": "Tomatensoße, Gyros, Zwiebeln, Zaziki und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 4,
+     "name": "Gyros",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 14.1
+      },
+      {
+       "size": "Jumbo",
+       "price": 24.6
+      },
+      {
+       "size": "Single",
+       "price": 18.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 48,
+     "name": "Zaziki",
+     "prices": [
+      {
+       "size": "Dip",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Hawaii",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 12
+    },
+    {
+     "size": "Single",
+     "price": 15.8
+    },
+    {
+     "size": "Jumbo",
+     "price": 20.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 15,
+   "description": "Tomatensauce, Schinken, Ananas, Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 89,
+     "name": "Ananas",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Helmut Kaiser Pizza",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 12
+    },
+    {
+     "size": "Single",
+     "price": 15.8
+    },
+    {
+     "size": "Jumbo",
+     "price": 20.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 16,
+   "description": "Tomatensoße, Gouda, Hollandaise und Pfefersalami",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 116,
+     "name": "Hollandaise",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.1
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 102,
+     "name": "Pfeffersalami",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Käpt'n Thunfisch",
+   "prices": [
+    {
+     "size": "Jumbo",
+     "price": 21.3
+    },
+    {
+     "size": "Mini",
+     "price": 12.5
+    },
+    {
+     "size": "Single",
+     "price": 16.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 17,
+   "description": "Tomatensoße, Thunfisch, Zwiebeln und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 108,
+     "name": "Thunfisch",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Salat",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Margherita",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 9.7
+    },
+    {
+     "size": "Single",
+     "price": 12.4
+    },
+    {
+     "size": "Jumbo",
+     "price": 16.1
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 18,
+   "description": "Knoblauchtomatensoße, Tomaten und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 117,
+     "name": "Knoblauchtomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Pizza Flitza",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 13.6
+    },
+    {
+     "size": "Single",
+     "price": 18.2
+    },
+    {
+     "size": "Jumbo",
+     "price": 23.7
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 19,
+   "description": "Tomatensoße, Schinken, Champignons, Broccoli und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 81,
+     "name": "Broccoli",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 120,
+     "name": "Champignons",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Salat",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Plant Based ChickenCurry",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 14.1
+    },
+    {
+     "size": "Single",
+     "price": 18.9
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.6
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 20,
+   "description": "Planted Chicken, vegane Currysoße, Ananas, Gouda, Pizzagewürz",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 126,
+     "name": "Currysoße Oben Drauf",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 197,
+     "name": "Planted \"Chicken\"",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 89,
+     "name": "Ananas",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 172,
+     "name": "Gouda",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Pizza Forza",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 15.2
+    },
+    {
+     "size": "Single",
+     "price": 20.6
+    },
+    {
+     "size": "Jumbo",
+     "price": 26.6
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 21,
+   "description": "Tomaten, Pesto, Mozzarella",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 91,
+     "name": "Mozzarella",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 128,
+     "name": "Pesto",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.6
+      },
+      {
+       "size": "Single",
+       "price": 3.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Salami",
+   "prices": [
+    {
+     "size": "Single",
+     "price": 13.4
+    },
+    {
+     "size": "Jumbo",
+     "price": 17.2
+    },
+    {
+     "size": "Mini",
+     "price": 10.4
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 22,
+   "description": "Tomatensoße, Salami und Gauda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 26,
+     "name": "Salami",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      },
+      {
+       "size": "Mini",
+       "price": 10.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Sucuk",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 14
+    },
+    {
+     "size": "Single",
+     "price": 18.8
+    },
+    {
+     "size": "Jumbo",
+     "price": 24.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 23,
+   "description": "Tomatensoße, Sucuk, Zwiebeln, Käse",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 14,
+     "name": "Sucuk",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 14
+      },
+      {
+       "size": "Single",
+       "price": 18.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 24.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Schinken",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 10.4
+    },
+    {
+     "size": "Single",
+     "price": 13.4
+    },
+    {
+     "size": "Jumbo",
+     "price": 17.2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 24,
+   "description": "Tomatensoße, Schinken und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Taco Beef",
+   "prices": [
+    {
+     "size": "Mini",
+     "price": 14.8
+    },
+    {
+     "size": "Single",
+     "price": 19.9
+    },
+    {
+     "size": "Jumbo",
+     "price": 25.7
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 25,
+   "description": "Tomatensoße, Hackfleisch, Zwiebeln, Bacon und Gouda",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 109,
+     "name": "Hackfleisch",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 110,
+     "name": "Bacon",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Kidsmenü",
+   "prices": [
+    {
+     "size": "Kidsmenü (Pizza)",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 4,
+   "orderIndex": 26,
+   "description": "Belag und Saft nach Wahl",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Salat Basis",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 6.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 0,
+   "description": "Salatmix mit Tomaten, Gurken, Zwiebeln, Paprika, Pepperoni und Mais",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 37,
+   "name": "Falafel Salat",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 1,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 28,
+     "name": "Salat Basis",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 6.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 145,
+     "name": "Falafel",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "name": "Fitness Salat",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 8
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 2,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 28,
+     "name": "Salat Basis",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 6.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 124,
+     "name": "Hühnerbruststreifen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Salat mit Käse und Schinken",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 3,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 84,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.2
+      },
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "name": "Salat mit Shrimps",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 4,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 146,
+     "name": "Shrimps",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.4
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Salat mit Schinken und Ei",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 5,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 84,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.2
+      },
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 147,
+     "name": "Ei",
+     "prices": [],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "name": "Salat mit Ei",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 6,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 147,
+     "name": "Ei",
+     "prices": [],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "name": "Salat mit Schinken und Hirtenkäse",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 7,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 84,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.2
+      },
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 83,
+     "name": "Hirtenkäse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "name": "Salat mit Gouda",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 8,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "name": "Salat mit Schinken",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 9,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 84,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.2
+      },
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "name": "Salat mit Hirtenkäse",
+   "prices": [
+    {
+     "size": "Salat",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 7,
+   "orderIndex": 10,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 83,
+     "name": "Hirtenkäse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "name": "Flitzastangen",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 8.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 0,
+   "description": "4 Herzhaft mit Käse gefüllte Pizzastangen; mit Salami oder Schinken oder Hühnerbruststreifen",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 172,
+     "name": "Gouda",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "name": "Pizzabrötchen mit Käse und Schinken",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 8
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 1,
+   "description": "6 Pizzabrötchen mit Käse und Schinken",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 84,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.2
+      },
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "name": "Pizzabrötchen mit Käse und Salami",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 8
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 2,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 88,
+     "name": "Salami",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "name": "Pizzabrötchen 6er",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 2.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 3,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 46,
+   "name": "Chilli Cheese Nuggets",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 4.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 4,
+   "description": "6 Stk.",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 44,
+   "name": "Crispy Chicken Fingers",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 5.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 5,
+   "description": "6 Stk.",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 45,
+   "name": "Mozzarella Sticks",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 4.9
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 6,
+   "description": "6 Stk.",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 39,
+   "name": "Pizzabrötchen 12er",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 4
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 7,
+   "description": "12 Pizzabrötchen",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Pizzabrot mit Käse",
+   "prices": [
+    {
+     "size": "Pizzabrötchen",
+     "price": 6.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 9,
+   "orderIndex": 8,
+   "description": "6 Pizzabrötchen mit Käse",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 141,
+     "name": "Teig",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "name": "BBQ",
+   "prices": [
+    {
+     "size": "Dip",
+     "price": 2.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 10,
+   "orderIndex": 0,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 51,
+   "name": "Sourcreme",
+   "prices": [
+    {
+     "size": "Dip",
+     "price": 2.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 10,
+   "orderIndex": 1,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 47,
+   "name": "Haus Knobi",
+   "prices": [
+    {
+     "size": "Dip",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 10,
+   "orderIndex": 2,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 48,
+   "name": "Zaziki",
+   "prices": [
+    {
+     "size": "Dip",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 10,
+   "orderIndex": 3,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 49,
+   "name": "Remoulade",
+   "prices": [
+    {
+     "size": "Dip",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 10,
+   "orderIndex": 4,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 52,
+   "name": "Curry",
+   "prices": [
+    {
+     "size": "Dip",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 10,
+   "orderIndex": 5,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 65,
+   "name": "Baguette Bruschetta",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 0,
+   "description": "Bruschettamix, Rucola",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 164,
+     "name": "Baguettebrot",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 139,
+     "name": "Bruschettamix",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 112,
+     "name": "Ruccola",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "name": "Baguette Gyros",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 1,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 164,
+     "name": "Baguettebrot",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 4,
+     "name": "Gyros",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 14.1
+      },
+      {
+       "size": "Jumbo",
+       "price": 24.6
+      },
+      {
+       "size": "Single",
+       "price": 18.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "name": "Baguette Flitza",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 2,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 81,
+     "name": "Broccoli",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "name": "Baguette Putenbrust",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 3,
+   "description": "Salat, Gouda, Gurke,  Putenbrust, Tomaten",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 104,
+     "name": "Putenbrust",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "name": "Baguette Forza",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 4,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 91,
+     "name": "Mozzarella",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 128,
+     "name": "Pesto",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.6
+      },
+      {
+       "size": "Single",
+       "price": 3.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 112,
+     "name": "Ruccola",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "name": "Baguette Do it yourself",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 8.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 5,
+   "description": "Salat, Gouda, Gurke, Tomaten",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 164,
+     "name": "Baguettebrot",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "name": "Baguette Hawaii",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 6,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 89,
+     "name": "Ananas",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "name": "Baguette Thunfisch",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 7,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 108,
+     "name": "Thunfisch",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Salat",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "name": "Baguette Salami",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 8,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 26,
+     "name": "Salami",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      },
+      {
+       "size": "Mini",
+       "price": 10.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "name": "Baguette Schinken",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 9,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 19,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 10.4
+      },
+      {
+       "size": "Single",
+       "price": 13.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 17.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "name": "Baguette Veggie",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 12
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 10,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 81,
+     "name": "Broccoli",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 120,
+     "name": "Champignons",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Salat",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "name": "Baguette Grilled Chicken",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 10.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 11,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 124,
+     "name": "Hühnerbruststreifen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "name": "Baguette Sucuk",
+   "prices": [
+    {
+     "size": "Standard",
+     "price": 11
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 17,
+   "orderIndex": 12,
+   "description": "",
+   "soldOut": false,
+   "ingredients": [
+    {
+     "id": 164,
+     "name": "Baguettebrot",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 105,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 165,
+     "name": "BaguetteSalat",
+     "prices": [
+      {
+       "size": "Zutaten",
+       "price": null
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 14,
+     "name": "Sucuk",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 14
+      },
+      {
+       "size": "Single",
+       "price": 18.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 24.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "name": "Cola 0,33 L",
+   "prices": [
+    {
+     "size": "0,33 l",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 1,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 150,
+   "name": "Cola Zero 0,33 L",
+   "prices": [
+    {
+     "size": "0,33 l",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 2,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 151,
+   "name": "Fanta 0,33 L",
+   "prices": [
+    {
+     "size": "0,33 l",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 3,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 152,
+   "name": "Fanta Zero 0,33 L",
+   "prices": [
+    {
+     "size": "0,33 l",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 4,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 153,
+   "name": "Sprite 0,33 l",
+   "prices": [
+    {
+     "size": "0,33 l",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 5,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 154,
+   "name": "Mineralwasser mit Sprudel",
+   "prices": [
+    {
+     "size": "0,75 l",
+     "price": 1.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 6,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 155,
+   "name": "Cola 1 L",
+   "prices": [
+    {
+     "size": "1 l",
+     "price": 3
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 7,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 156,
+   "name": "Fanta 1 L",
+   "prices": [
+    {
+     "size": "1 l",
+     "price": 3
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 8,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 157,
+   "name": "Sprite 1 L",
+   "prices": [
+    {
+     "size": "1 l",
+     "price": 3
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 9,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 158,
+   "name": "Apfelsaft",
+   "prices": [
+    {
+     "size": "0,2 l",
+     "price": 1.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 10,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 159,
+   "name": "Orangensaft",
+   "prices": [
+    {
+     "size": "0,2 l",
+     "price": 1.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 11,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 160,
+   "name": "Beck's Pils",
+   "prices": [
+    {
+     "size": "0,33 l",
+     "price": 2
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 12,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 161,
+   "name": "Pinot Grigio",
+   "prices": [
+    {
+     "size": "0,75 l",
+     "price": 11
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 13,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 162,
+   "name": "Lambrusco",
+   "prices": [
+    {
+     "size": "0,75 l",
+     "price": 7.5
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 14,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  },
+  {
+   "id": 163,
+   "name": "Dornfelder",
+   "prices": [
+    {
+     "size": "0,75 l",
+     "price": 10
+    }
+   ],
+   "allergens": [],
+   "diets": [],
+   "groupId": 23,
+   "orderIndex": 15,
+   "description": "",
+   "soldOut": false,
+   "ingredients": []
+  }
+ ],
+ "extras": [
+  {
+   "name": "Soßen",
+   "items": [
+    {
+     "id": 98,
+     "name": "Tomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 103,
+     "name": "Scharfe Soße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 117,
+     "name": "Knoblauchtomatensoße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 125,
+     "name": "BBQ-Soße",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.1
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 126,
+     "name": "Currysoße Oben Drauf",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 128,
+     "name": "Pesto",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.6
+      },
+      {
+       "size": "Single",
+       "price": 3.4
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 182,
+     "name": "Hollandaise Oben Drauf",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.1
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 184,
+     "name": "Zaziki Klekse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.1
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 204,
+     "name": "Hollandaise als Grund",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 205,
+     "name": "Currysoße Als Grund",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.5
+      },
+      {
+       "size": "Single",
+       "price": 1.8
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "name": "Käse",
+   "items": [
+    {
+     "id": 99,
+     "name": "Extra Gouda",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 122,
+     "name": "wenig Käse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Jumbo",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 83,
+     "name": "Hirtenkäse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 140,
+     "name": "Veganer Käse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 91,
+     "name": "Mozzarella",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 172,
+     "name": "Gouda",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 185,
+     "name": "Ei",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "name": "Fisch & Fleisch",
+   "items": [
+    {
+     "id": 102,
+     "name": "Pfeffersalami",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 104,
+     "name": "Putenbrust",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 108,
+     "name": "Thunfisch",
+     "prices": [
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Salat",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 109,
+     "name": "Hackfleisch",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 110,
+     "name": "Bacon",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 124,
+     "name": "Hühnerbruststreifen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 130,
+     "name": "Frutti di Mare",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 88,
+     "name": "Salami",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 84,
+     "name": "Schinken",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.2
+      },
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 79,
+     "name": "Gyros",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 146,
+     "name": "Shrimps",
+     "prices": [
+      {
+       "size": "Salat",
+       "price": 1.4
+      },
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "name": "Gemüse & Obst",
+   "items": [
+    {
+     "id": 89,
+     "name": "Ananas",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 187,
+     "name": "Artischocken",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 188,
+     "name": "Auberginen gegrillt",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 81,
+     "name": "Broccoli",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 120,
+     "name": "Champignons",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Salat",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 189,
+     "name": "Cherrytomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 138,
+     "name": "Gurke",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 101,
+     "name": "Jalapeños",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 113,
+     "name": "Kidneybohnen",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 190,
+     "name": "Mais",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 132,
+     "name": "Oliven",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 123,
+     "name": "Paprika",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 114,
+     "name": "Peperoni",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 112,
+     "name": "Ruccola",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 115,
+     "name": "Spargel",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 119,
+     "name": "Spinat",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 191,
+     "name": "Tomaten",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 87,
+     "name": "Zwiebeln",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 1.7
+      },
+      {
+       "size": "Single",
+       "price": 2.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 3.4
+      },
+      {
+       "size": "Baguette",
+       "price": 1.2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "name": "Plant Based",
+   "items": [
+    {
+     "id": 145,
+     "name": "Falafel",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.4
+      },
+      {
+       "size": "Single",
+       "price": 3.6
+      },
+      {
+       "size": "Jumbo",
+       "price": 4.6
+      },
+      {
+       "size": "Salat",
+       "price": 1.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 140,
+     "name": "Veganer Käse",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 197,
+     "name": "Planted \"Chicken\"",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 2.9
+      },
+      {
+       "size": "Single",
+       "price": 4.3
+      },
+      {
+       "size": "Jumbo",
+       "price": 5.5
+      },
+      {
+       "size": "Baguette",
+       "price": 2
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  },
+  {
+   "name": "Gewürze",
+   "items": [
+    {
+     "id": 136,
+     "name": "Pizzagewürz",
+     "prices": [
+      {
+       "size": "Jumbo",
+       "price": 0
+      },
+      {
+       "size": "Single",
+       "price": 0
+      },
+      {
+       "size": "Mini",
+       "price": 0
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 194,
+     "name": "Chillie Pulver",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 195,
+     "name": "Frutti Pulver",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    },
+    {
+     "id": 196,
+     "name": "Knoblauch Pulver",
+     "prices": [
+      {
+       "size": "Mini",
+       "price": 0.3
+      },
+      {
+       "size": "Single",
+       "price": 0.5
+      },
+      {
+       "size": "Jumbo",
+       "price": 0.7
+      }
+     ],
+     "allergens": [],
+     "diets": []
+    }
+   ]
+  }
+ ],
+ "offers": [],
+ "allergens": [
+  "Cashewkerne",
+  "Dinkel",
+  "Eier",
+  "Erdnüsse",
+  "Fisch",
+  "Gerste",
+  "Glutenhaltiges Getreide",
+  "Hafer",
+  "Haselnüsse",
+  "Khorasan-Weizen",
+  "Krebstiere",
+  "Lupinen",
+  "Macadamia-/Queenslandnüsse",
+  "Mandeln",
+  "Milch",
+  "Mit Antioxidationsmittel",
+  "Mit Farbstoff",
+  "Mit Geschmacksverstärker",
+  "Mit Konservierungsstoff / konserviert",
+  "Mit Nitritpökelsalz",
+  "Mit Phosphat",
+  "Mit Süßungsmittel(n)",
+  "Paranüsse",
+  "Pekannüsse",
+  "Pistazien",
+  "Roggen",
+  "Schalenfrüchte",
+  "Schwefeldioxid und Sulfite",
+  "Sellerie",
+  "Senf",
+  "Sesamsamen",
+  "Sojabohnen",
+  "Walnüsse",
+  "Weichtiere",
+  "Weizen"
+ ],
+ "diets": [
+  "vegan",
+  "vegetarisch"
+ ]
+}
